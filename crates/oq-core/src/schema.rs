@@ -1,4 +1,5 @@
-use crate::{Error, expression, parse};
+use crate::expression::Program;
+use crate::{Error, parse};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -46,13 +47,28 @@ impl Validation {
 }
 
 /// Validated, application-independent TOML schema.
+///
+/// Loading compiles every jq program once, including programs of rules that
+/// only apply in inactive modes. [`Schema::validate`] reuses those compiled
+/// programs for every document and selected node, so one loaded schema can
+/// validate many documents without compiling again. Clones share the compiled
+/// programs.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(try_from = "RawSchema")]
 pub struct Schema {
-    version: u32,
-    modes: Vec<Mode>,
-    rules: Vec<Rule>,
+    modes: Vec<CompiledMode>,
+    rules: Vec<CompiledRule>,
 }
+
+// A schema is shared freely between threads and cloned by consumers. Keep the
+// auto traits it had before it held compiled programs.
+const _: fn() = || {
+    fn assert<
+        T: Send + Sync + Clone + std::fmt::Debug + std::panic::UnwindSafe + std::panic::RefUnwindSafe,
+    >() {
+    }
+    assert::<Schema>();
+};
 
 // Only this private DTO can temporarily hold unchecked input. Both the public
 // Serde implementation and from_toml cross the same validated conversion.
@@ -93,6 +109,21 @@ struct Rule {
     min_matches: usize,
 }
 
+#[derive(Debug, Clone)]
+struct CompiledMode {
+    mode: Mode,
+    when: Program,
+}
+
+#[derive(Debug, Clone)]
+struct CompiledRule {
+    rule: Rule,
+    select: Program,
+    assertion: Program,
+    line: Program,
+    message_query: Option<Program>,
+}
+
 fn identity() -> String {
     ".".into()
 }
@@ -107,53 +138,13 @@ impl Schema {
         Self::try_from(raw)
     }
 
-    fn check_invariants(&self) -> Result<(), Error> {
-        let schema = self;
-        if schema.version != 1 {
-            return Err(Error::Schema("only schema version 1 is supported".into()));
-        }
-        let mut modes = BTreeSet::new();
-        for mode in &schema.modes {
-            if mode.name.trim().is_empty() || !modes.insert(&mode.name) {
-                return Err(Error::Schema(
-                    "mode names must be nonempty and unique".into(),
-                ));
-            }
-            expression::check(&mode.when)
-                .map_err(|e| Error::Schema(format!("mode {}: {e}", mode.name)))?;
-        }
-        let mut ids = BTreeSet::new();
-        for rule in &schema.rules {
-            if rule.id.trim().is_empty() || rule.message.trim().is_empty() || !ids.insert(&rule.id)
-            {
-                return Err(Error::Schema(
-                    "rule ids must be unique and nonempty; messages must be nonempty".into(),
-                ));
-            }
-            if rule.modes.iter().any(|m| !modes.contains(m)) {
-                return Err(Error::Schema(format!(
-                    "rule {} references an unknown mode",
-                    rule.id
-                )));
-            }
-            for code in [&rule.select, &rule.assertion, &rule.line]
-                .into_iter()
-                .chain(rule.message_query.iter())
-            {
-                expression::check(code)
-                    .map_err(|e| Error::Schema(format!("rule {}: {e}", rule.id)))?;
-            }
-        }
-        Ok(())
-    }
-
     /// Validate source using only the schema's predicates and diagnostics.
     pub fn validate(&self, source: &str) -> Result<Validation, Error> {
         let document = parse(source)?;
         let mut mode = None;
         for candidate in &self.modes {
-            if boolean(&candidate.when, &document.value)? {
-                mode = Some(candidate.name.clone());
+            if boolean(&candidate.when, &candidate.mode.when, &document.value)? {
+                mode = Some(candidate.mode.name.clone());
                 break;
             }
         }
@@ -167,18 +158,12 @@ impl Schema {
             });
             return Ok(Validation { mode, diagnostics });
         }
-        for rule in &self.rules {
+        for compiled in &self.rules {
+            let rule = &compiled.rule;
             if !rule.modes.is_empty() && !mode.as_ref().is_some_and(|m| rule.modes.contains(m)) {
                 continue;
             }
-            let selected = expression::evaluate(&rule.select, &document.value)?;
-            let predicate = expression::Program::compile(&rule.assertion)?;
-            let line_program = expression::Program::compile(&rule.line)?;
-            let message_program = rule
-                .message_query
-                .as_ref()
-                .map(|q| expression::Program::compile(q))
-                .transpose()?;
+            let selected = compiled.select.run(&document.value)?;
             if selected.len() < rule.min_matches {
                 diagnostics.push(Diagnostic {
                     rule_id: rule.id.clone(),
@@ -188,7 +173,7 @@ impl Schema {
                 });
             }
             for node in selected {
-                if single_result(predicate.run(&node)?)?
+                if single_result(compiled.assertion.run(&node)?)?
                     .as_bool()
                     .ok_or_else(|| {
                         Error::Schema(format!("rule {} predicate must emit one boolean", rule.id))
@@ -196,7 +181,7 @@ impl Schema {
                 {
                     continue;
                 }
-                let line = single_result(line_program.run(&node)?)?;
+                let line = single_result(compiled.line.run(&node)?)?;
                 let line = if line.is_null() {
                     None
                 } else {
@@ -212,7 +197,7 @@ impl Schema {
                             })?,
                     )
                 };
-                let message = match &message_program {
+                let message = match &compiled.message_query {
                     Some(program) => single_result(program.run(&node)?)?
                         .as_str()
                         .map(str::to_owned)
@@ -239,20 +224,59 @@ impl Schema {
 impl TryFrom<RawSchema> for Schema {
     type Error = Error;
 
+    // Checks run in declaration order and stop at the first failure. Compiling
+    // each program here both validates its syntax and produces the program
+    // that every later validation reuses.
     fn try_from(raw: RawSchema) -> Result<Self, Self::Error> {
-        let schema = Self {
-            version: raw.version,
-            modes: raw.modes,
-            rules: raw.rules,
-        };
-        schema.check_invariants()?;
-        Ok(schema)
+        if raw.version != 1 {
+            return Err(Error::Schema("only schema version 1 is supported".into()));
+        }
+        let mut names = BTreeSet::new();
+        let mut modes = Vec::with_capacity(raw.modes.len());
+        for mode in raw.modes {
+            if mode.name.trim().is_empty() || !names.insert(mode.name.clone()) {
+                return Err(Error::Schema(
+                    "mode names must be nonempty and unique".into(),
+                ));
+            }
+            let when = Program::compile(&mode.when)
+                .map_err(|e| Error::Schema(format!("mode {}: {e}", mode.name)))?;
+            modes.push(CompiledMode { mode, when });
+        }
+        let mut ids = BTreeSet::new();
+        let mut rules = Vec::with_capacity(raw.rules.len());
+        for rule in raw.rules {
+            if rule.id.trim().is_empty()
+                || rule.message.trim().is_empty()
+                || !ids.insert(rule.id.clone())
+            {
+                return Err(Error::Schema(
+                    "rule ids must be unique and nonempty; messages must be nonempty".into(),
+                ));
+            }
+            if rule.modes.iter().any(|m| !names.contains(m)) {
+                return Err(Error::Schema(format!(
+                    "rule {} references an unknown mode",
+                    rule.id
+                )));
+            }
+            let compile = |code: &str| {
+                Program::compile(code).map_err(|e| Error::Schema(format!("rule {}: {e}", rule.id)))
+            };
+            let select = compile(&rule.select)?;
+            let assertion = compile(&rule.assertion)?;
+            let line = compile(&rule.line)?;
+            let message_query = rule.message_query.as_deref().map(compile).transpose()?;
+            rules.push(CompiledRule {
+                select,
+                assertion,
+                line,
+                message_query,
+                rule,
+            });
+        }
+        Ok(Self { modes, rules })
     }
-}
-
-fn single(code: &str, value: &Value) -> Result<Value, Error> {
-    let values = expression::evaluate(code, value)?;
-    single_result(values)
 }
 
 fn single_result(values: Vec<Value>) -> Result<Value, Error> {
@@ -264,8 +288,8 @@ fn single_result(values: Vec<Value>) -> Result<Value, Error> {
     Ok(value.clone())
 }
 
-fn boolean(code: &str, value: &Value) -> Result<bool, Error> {
-    single(code, value)?
+fn boolean(program: &Program, code: &str, value: &Value) -> Result<bool, Error> {
+    single_result(program.run(value)?)?
         .as_bool()
         .ok_or_else(|| Error::Schema(format!("predicate must emit one boolean: {code}")))
 }
@@ -273,4 +297,106 @@ fn boolean(code: &str, value: &Value) -> Result<bool, Error> {
 /// Load a TOML schema and validate an Org source string.
 pub fn validate(source: &str, schema_toml: &str) -> Result<Validation, Error> {
     Schema::from_toml(schema_toml)?.validate(source)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::expression::COMPILATIONS;
+
+    fn compilations() -> usize {
+        COMPILATIONS.with(std::cell::Cell::get)
+    }
+
+    // Counts the programs a schema declares straight from its TOML, apart from
+    // the loader: one per mode, three per rule (select, assert, and line, which
+    // default when omitted), and one per message_query.
+    fn declared_programs(toml_source: &str) -> usize {
+        let value: toml::Value = toml::from_str(toml_source).unwrap();
+        let count = |key: &str| {
+            value
+                .get(key)
+                .and_then(toml::Value::as_array)
+                .map_or(0, Vec::len)
+        };
+        let queries = value
+            .get("rules")
+            .and_then(toml::Value::as_array)
+            .map_or(0, |rules| {
+                rules
+                    .iter()
+                    .filter(|rule| rule.get("message_query").is_some())
+                    .count()
+            });
+        count("modes") + 3 * count("rules") + queries
+    }
+
+    #[test]
+    fn schema_programs_compile_once_at_load_and_are_reused_by_every_validation() {
+        let fixtures = [
+            include_str!("../../../tests/fixtures/inline.org"),
+            include_str!("../../../tests/fixtures/wiki.org"),
+            include_str!("../../../tests/fixtures/split.org"),
+            include_str!("../../../tests/fixtures/refinement.org"),
+            include_str!("../../../tests/fixtures/rich.org"),
+            "#+TITLE: Wrong\n* Work\n** A1: First\n:PROPERTIES:\n:state: broken\n:END:\n",
+        ];
+        for toml_source in [
+            include_str!("../../../tests/fixtures/shapes.schema.toml"),
+            include_str!("../../../tests/fixtures/journal.schema.toml"),
+        ] {
+            let declared = declared_programs(toml_source);
+            assert!(declared > 0);
+            let start = compilations();
+            let schema = Schema::from_toml(toml_source).unwrap();
+            assert_eq!(compilations() - start, declared);
+            let clone = schema.clone();
+            let mut diagnostics = 0;
+            for _ in 0..10 {
+                for source in fixtures {
+                    diagnostics += schema.validate(source).unwrap().diagnostics.len();
+                    diagnostics += clone.validate(source).unwrap().diagnostics.len();
+                }
+            }
+            assert!(diagnostics > 0, "the fixtures must exercise failing rules");
+            assert_eq!(
+                compilations() - start,
+                declared,
+                "validation and cloning must not recompile programs"
+            );
+        }
+    }
+
+    #[test]
+    fn schema_loader_still_compiles_every_program_and_rejects_invalid_ones() {
+        // The loader's single compilation pass is also its syntax check, for
+        // every program position, including rules of a mode that never matches.
+        for (field, program) in [
+            ("select", "select = '.['\n"),
+            ("assert", "assert = '.['\n"),
+            ("line", "line = '.['\n"),
+            ("message_query", "message_query = '.['\n"),
+        ] {
+            let assertion = if field == "assert" {
+                ""
+            } else {
+                "assert = 'true'\n"
+            };
+            let source = format!(
+                "version = 1\n[[modes]]\nname = 'never'\nwhen = 'false'\n[[modes]]\nname = 'always'\nwhen = 'true'\n[[rules]]\nid = 'inactive'\nmodes = ['never']\nmessage = 'm'\n{assertion}{program}"
+            );
+            let error = Schema::from_toml(&source).unwrap_err().to_string();
+            assert!(
+                error.starts_with("invalid schema: rule inactive: invalid expression:"),
+                "{field}: {error}"
+            );
+        }
+        let error = Schema::from_toml("version = 1\n[[modes]]\nname = 'm'\nwhen = '.['\n")
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.starts_with("invalid schema: mode m: invalid expression:"),
+            "{error}"
+        );
+    }
 }

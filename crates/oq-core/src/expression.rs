@@ -3,12 +3,36 @@ use jaq_core::load::{Arena, File, Loader};
 use jaq_core::{Ctx, Vars, data};
 use jaq_json::Val;
 use serde_json::Value;
+use std::sync::Arc;
 
 /// A compiled, owned jq program reusable across every selected schema node.
-pub(crate) struct Program(jaq_core::Filter<data::JustLut<Val>>);
+///
+/// jaq's compiled filter implements neither `Clone` nor `Debug`, so the filter
+/// is shared through an `Arc`: cloning a program, and therefore a loaded
+/// schema, never recompiles it. The filter holds only owned terms and native
+/// function pointers, so it is `Send` and `Sync`; `schema.rs` asserts that at
+/// compile time.
+#[derive(Clone)]
+pub(crate) struct Program(Arc<jaq_core::Filter<data::JustLut<Val>>>);
+
+impl std::fmt::Debug for Program {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Program").finish_non_exhaustive()
+    }
+}
+
+// Counts compilations on the current thread so unit tests can prove that a
+// loaded schema compiles each program exactly once. Tests run on separate
+// threads, so a thread-local count is not disturbed by concurrent tests.
+#[cfg(test)]
+thread_local! {
+    pub(crate) static COMPILATIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
 
 impl Program {
     pub(crate) fn compile(code: &str) -> Result<Self, Error> {
+        #[cfg(test)]
+        COMPILATIONS.with(|count| count.set(count.get() + 1));
         let arena = Arena::default();
         let loader = Loader::new(
             jaq_core::defs()
@@ -33,7 +57,7 @@ impl Program {
             .with_funs(funs)
             .compile(modules)
             .map_err(|e| Error::Expression(format!("{e:?}")))?;
-        Ok(Self(filter))
+        Ok(Self(Arc::new(filter)))
     }
 
     pub(crate) fn run(&self, input: &Value) -> Result<Vec<Value>, Error> {
@@ -70,10 +94,6 @@ impl Program {
         }
         Ok(out)
     }
-}
-
-pub(crate) fn check(code: &str) -> Result<(), Error> {
-    Program::compile(code).map(|_| ())
 }
 
 pub(crate) fn evaluate(code: &str, input: &Value) -> Result<Vec<Value>, Error> {

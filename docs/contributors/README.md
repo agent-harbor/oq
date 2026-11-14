@@ -21,8 +21,10 @@ an outline node. See the [Org manual](https://orgmode.org/manual/Literal-Example
 Paired tests cover both cases, plus exact UTF-8/CRLF byte and line positions.
 The original source supplies all exposed content without pre-processing.
 
-The jq compiler/interpreter is jaq. Programs are compiled once per rule and
-reused for its selected nodes. The schema loader compiles even inactive rules.
+The jq compiler/interpreter is jaq. The schema loader compiles every program
+once, including those of rules in inactive modes, and keeps the compiled
+programs in the `Schema`. Each validation reuses them for every document and
+selected node; clones share them.
 Schema text is passed explicitly to both Rust and JS APIs; overlays do not
 require rebuilding either binary.
 
