@@ -611,3 +611,141 @@ fn core_planning_lines_preserve_drawer_grammar_and_source_positions() {
         "* Task\nSCHEDULED: <2026-11-03 Tue>\n:PROPERTIES:\n:id: new\n:END:\nBody.\n"
     );
 }
+
+// Org syntax (https://orgmode.org/worg/org-syntax.html#Items): a description
+// tag ends at the last `::` that has whitespace before it and whitespace or the
+// end of the line after it. Each view must agree: the parsed tree, jq queries,
+// schema inputs, and lossless edits.
+const TAGGED: &str = "* Tags\n- term :: description\n- bare ::\n- tabbed\t::\tvalue\n- a :: b :: c\n- std::io::Error :: the type\n- [x] done :: =code::span= text\n";
+
+#[test]
+fn core_description_tags_require_org_separator_whitespace() {
+    assert_eq!(
+        query(
+            TAGGED,
+            "[.children[0].items[] | [.text, .text_plain, .fields, .field_lines]]"
+        )
+        .unwrap(),
+        vec![json!([
+            ["description", "description", {"term":"description"}, {"term":2}],
+            ["", "", {"bare":""}, {"bare":3}],
+            ["value", "value", {"tabbed":"value"}, {"tabbed":4}],
+            ["c", "c", {"a :: b":"c"}, {"a :: b":5}],
+            ["the type", "the type", {"std::io::Error":"the type"}, {"std::io::Error":6}],
+            ["=code::span= text", "code::span text", {"done":"=code::span= text"}, {"done":7}]
+        ])]
+    );
+    // A description may start on the line after a tag that ends its line,
+    // including a tag that itself contains a bare `::`.
+    for (source, tag) in [
+        ("* T\n- term ::\n  continued description\n", "term"),
+        ("* T\n- A::B ::\n  continued description\n", "A::B"),
+    ] {
+        assert_eq!(
+            query(
+                source,
+                "[.children[0].items[0] | .text, .text_plain, .fields]"
+            )
+            .unwrap(),
+            vec![json!(["", "continued description", {tag:""}])],
+            "{source}"
+        );
+    }
+    assert_eq!(set(TAGGED, ".").unwrap(), TAGGED);
+    assert_eq!(
+        set(
+            TAGGED,
+            r#".children[0].items[3].fields["a :: b"] = "z" | .children[0].items[4].text = "renamed""#
+        )
+        .unwrap(),
+        TAGGED
+            .replace("- a :: b :: c", "- a :: b :: z")
+            .replace(":: the type", ":: renamed")
+    );
+}
+
+// Each source line pairs a `::` that is not an Org tag separator with its full
+// item text and rendered display text. None may produce a tag or field.
+const UNTAGGED: [(&str, &str, &str); 9] = [
+    ("A::B", "A::B", "A::B"),
+    (
+        "In resolve_endpoint, return `Endpoint::Remote(url)` when the scheme is remote.",
+        "In resolve_endpoint, return `Endpoint::Remote(url)` when the scheme is remote.",
+        "In resolve_endpoint, return `Endpoint::Remote(url)` when the scheme is remote.",
+    ),
+    ("=X::Y= verbatim", "=X::Y= verbatim", "X::Y verbatim"),
+    ("~X::Y~ code", "~X::Y~ code", "X::Y code"),
+    ("foo ::bar", "foo ::bar", "foo ::bar"),
+    ("foo:: bar", "foo:: bar", "foo:: bar"),
+    (
+        "Returns std::io::Error mid-sentence",
+        "Returns std::io::Error mid-sentence",
+        "Returns std::io::Error mid-sentence",
+    ),
+    ("[x] A::B", "A::B", "A::B"),
+    ("A::", "A::", "A::"),
+];
+
+#[test]
+fn core_bare_double_colons_are_item_text_not_description_tags() {
+    for newline in ["\n", "\r\n"] {
+        let source = std::iter::once("* Plain".to_string())
+            .chain(UNTAGGED.iter().map(|(line, _, _)| format!("- {line}")))
+            .chain(["- A::B".into(), "  continued *line*".into()])
+            .chain(["- A::".into(), "  continued".into()])
+            .collect::<Vec<_>>()
+            .join(newline)
+            + newline;
+        let items = query(&source, ".children[0].items").unwrap();
+        let items = items[0].as_array().unwrap();
+        assert_eq!(items.len(), UNTAGGED.len() + 2);
+        // Report every mismatching case at once rather than only the first.
+        let mismatches = items
+            .iter()
+            .zip(UNTAGGED)
+            .filter(|(item, (_, text, plain))| {
+                item["text"] != *text
+                    || item["text_plain"] != *plain
+                    || item["fields"] != json!({})
+                    || item["field_lines"] != json!({})
+            })
+            .map(|(item, (line, _, _))| format!("{line:?} => {item}"))
+            .collect::<Vec<_>>();
+        assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+        let last = &items[UNTAGGED.len()];
+        assert_eq!(last["text"], "A::B");
+        assert_eq!(last["text_plain"], format!("A::B{newline}  continued line"));
+        assert_eq!(last["fields"], json!({}));
+        let last = &items[UNTAGGED.len() + 1];
+        assert_eq!(last["text"], "A::");
+        assert_eq!(last["text_plain"], format!("A::{newline}  continued"));
+        assert_eq!(last["fields"], json!({}));
+        // Schema rules see the same items as queries.
+        let schema = "version=1\n[[rules]]\nid='no-tags'\nselect='.children[].items[]'\nassert='.fields == {}'\nmessage='unexpected tag'\n[[rules]]\nid='full-text'\nselect='.children[].items[]'\nassert='.text | test(\"::\")'\nmessage='truncated text'\n";
+        assert_eq!(
+            serde_json::to_value(validate(&source, schema).unwrap()).unwrap(),
+            json!({"mode":null,"diagnostics":[]})
+        );
+        // Mutation spans cover the full text and leave every other byte intact.
+        assert_eq!(set(&source, ".").unwrap(), source);
+        for (i, (line, text, _)) in UNTAGGED.iter().enumerate() {
+            let edited = set(
+                &source,
+                &format!(".children[0].items[{i}].text = \"Edited::text\""),
+            )
+            .unwrap();
+            let prefix = &line[..line.len() - text.len()];
+            assert_eq!(
+                edited,
+                source.replacen(
+                    &format!("- {line}{newline}"),
+                    &format!("- {prefix}Edited::text{newline}"),
+                    1
+                ),
+                "{line}"
+            );
+        }
+        // Introducing a real separator would turn the text into a tag.
+        assert!(set(&source, ".children[0].items[0].text = \"A :: B\"").is_err());
+    }
+}

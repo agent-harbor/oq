@@ -433,33 +433,69 @@ impl Builder<'_> {
             .filter_map(Paragraph::cast)
             .filter(|p| nearest_item(p.syntax()).as_ref() == Some(item.syntax()))
             .collect::<Vec<_>>();
+        // The first element after the bullet, counter, and checkbox: orgize's
+        // description tag when it found one, otherwise the item contents.
+        let lead = item
+            .syntax()
+            .children()
+            .find(|n| {
+                matches!(
+                    n.kind(),
+                    SyntaxKind::LIST_ITEM_TAG | SyntaxKind::LIST_ITEM_CONTENT
+                )
+            })
+            .map(|n| offset(n.text_range().start()));
         // orgize recognizes the normalized states itself. Support lowercase
         // completed input only at its concrete item-prefix boundary, after the
         // bullet and optional counter, without rewriting any source bytes.
         let lower = item
             .checkbox()
             .is_none()
-            .then(|| {
-                item.syntax()
-                    .children()
-                    .find(|n| {
-                        matches!(
-                            n.kind(),
-                            SyntaxKind::LIST_ITEM_TAG | SyntaxKind::LIST_ITEM_CONTENT
-                        )
-                    })
-                    .map(|n| offset(n.text_range().start()))
-                    .filter(|&at| at <= end && self.source[at..end].starts_with("[x]"))
-            })
+            .then(|| lead.filter(|&at| at <= end && self.source[at..end].starts_with("[x]")))
             .flatten();
         let content_start = lower.map(|at| {
             let after = at + 3;
             after + self.source[after..end].len() - self.source[after..end].trim_start().len()
         });
-        let text_start = paragraphs
+        // Org's grammar, not orgize's, decides whether the first line carries a
+        // description tag. orgize 0.10.0-alpha.10 takes the text before the
+        // line's first colon as a tag whenever that colon starts a `::`, so it
+        // splits ordinary text such as `A::B` or `std::io::Error`. Org syntax
+        // (https://orgmode.org/worg/org-syntax.html#Items) makes the tag the
+        // text up to the last ` :: ` on the line: whitespace must precede the
+        // `::` and whitespace or the end of the line must follow it. Only
+        // unordered items are description items, as in orgize. Every view
+        // derived below (raw text, display text, fields, and edit spans) uses
+        // this one boundary, so queries, schema inputs, and mutations agree.
+        let body_start = lead.unwrap_or(end).min(end).max(content_start.unwrap_or(0));
+        let tag = (!item.bullet().starts_with(|c: char| c.is_ascii_digit()))
+            .then(|| description_separator(&self.source[body_start..end]))
+            .flatten()
+            .map(|(tag_end, text)| {
+                (
+                    self.trimmed(body_start..body_start + tag_end),
+                    body_start + text,
+                )
+            });
+        let parsed_start = paragraphs
             .first()
             .map_or(end, |p| offset(p.start()).min(end))
             .max(content_start.unwrap_or(0));
+        let orgize_tagged = item
+            .syntax()
+            .children()
+            .any(|n| n.kind() == SyntaxKind::LIST_ITEM_TAG);
+        // When both grammars agree, orgize's paragraphs already start where the
+        // item text starts. Otherwise the first-line prose must be realigned.
+        let realigned = match &tag {
+            None => orgize_tagged,
+            Some((_, text)) => !orgize_tagged || *text != parsed_start,
+        };
+        let text_start = match &tag {
+            _ if !realigned => parsed_start,
+            Some((_, text)) => *text,
+            None => body_start,
+        };
         let span = self.trimmed(text_start..end);
         let text = self.source[span.clone()].to_string();
         self.slot(&format!("{path}/text"), span, Kind::Text);
@@ -479,22 +515,54 @@ impl Builder<'_> {
                     "X".into()
                 })
             });
-        let text_plain = paragraphs
+        // Each owned prose region pairs its rendered display text with the
+        // source bytes scanned for description fields. A realigned first line
+        // replaces orgize's first paragraph, which began at the wrong offset.
+        let mut owned = paragraphs.iter().peekable();
+        let mut rendered = Vec::new();
+        let mut regions = Vec::new();
+        if realigned {
+            let mut prose_end = end;
+            let mut region_end = end;
+            // Consume orgize's paragraphs that hold the first line's prose.
+            // After a tag that consumed the whole line, orgize records the
+            // line break as an empty paragraph and starts a new one on the
+            // next line, which Org reads as the same paragraph.
+            while let Some(p) = owned.next_if(|p| {
+                let at = offset(p.start());
+                at <= end
+                    || (prose_end == end
+                        && matches!(
+                            self.source[end..at].trim_matches([' ', '\t']),
+                            "\n" | "\r\n"
+                        ))
+            }) {
+                if let Some(range) = paragraph_range(p) {
+                    prose_end = prose_end.max(range.end);
+                }
+                region_end = region_end.max(offset(p.end()));
+            }
+            rendered.push(item_prose_plain(&self.source[text_start..prose_end]));
+            regions.push(text_start..region_end);
+        }
+        for p in owned {
+            let floor = content_start.unwrap_or(0);
+            if let Some(mut range) = paragraph_range(p) {
+                range.start = range.start.max(floor);
+                rendered.push(plain_range(p.syntax(), &range));
+            }
+            regions.push(offset(p.start()).max(floor)..offset(p.end()));
+        }
+        let text_plain = rendered
             .iter()
-            .filter_map(|p| {
-                let mut range = paragraph_range(p)?;
-                range.start = range.start.max(content_start.unwrap_or(0));
-                let rendered = plain_range(p.syntax(), &range);
+            .map(|rendered| {
                 // The join supplies the paragraph boundary. Retain all other
                 // whitespace, including indentation of later paragraphs.
-                Some(
-                    rendered
-                        .strip_suffix("\r\n")
-                        .or_else(|| rendered.strip_suffix('\n'))
-                        .or_else(|| rendered.strip_suffix('\r'))
-                        .unwrap_or(&rendered)
-                        .to_string(),
-                )
+                rendered
+                    .strip_suffix("\r\n")
+                    .or_else(|| rendered.strip_suffix('\n'))
+                    .or_else(|| rendered.strip_suffix('\r'))
+                    .unwrap_or(rendered)
             })
             .collect::<Vec<_>>()
             .join("\n\n")
@@ -505,20 +573,23 @@ impl Builder<'_> {
         let mut spans: BTreeMap<String, Range<usize>> = BTreeMap::new();
         let mut previous: Option<String> = None;
         let field_indent = text_start.saturating_sub(self.starts[self.line(text_start) - 1]);
-        for paragraph in paragraphs {
-            let mut at = offset(paragraph.start()).max(content_start.unwrap_or(0));
-            for raw in self.source[at..offset(paragraph.end())].split_inclusive('\n') {
+        for region in regions {
+            let mut at = region.start;
+            for raw in self.source[region].split_inclusive('\n') {
                 let trimmed = raw.trim();
                 let indent =
                     at - self.starts[self.line(at) - 1] + raw.len() - raw.trim_start().len();
                 let pair = trimmed
                     .split_once(" :: ")
                     .or_else(|| trimmed.split_once(':'));
-                if let Some((key, _)) = pair.filter(|(key, _)| {
+                // A bare `::` is never a separator: `name::value` is ordinary
+                // text, just as it is never an Org description tag.
+                if let Some((key, _)) = pair.filter(|(key, value)| {
                     !key.is_empty()
                         && key
                             .chars()
                             .all(|c| c.is_ascii_alphanumeric() || "_-".contains(c))
+                        && (trimmed.contains(" :: ") || !value.starts_with(':'))
                         && indent == field_indent
                 }) {
                     let separator = if trimmed.contains(" :: ") {
@@ -551,17 +622,8 @@ impl Builder<'_> {
                 Kind::Text,
             );
         }
-        let tag = item
-            .tag()
-            .map(|n| {
-                let range = n.text_range();
-                let start = offset(range.start()).max(content_start.unwrap_or(0));
-                self.source[start.min(offset(range.end()))..offset(range.end())].to_owned()
-            })
-            .collect::<String>()
-            .trim()
-            .to_string();
-        if !tag.is_empty() {
+        if let Some((tag_span, _)) = tag {
+            let tag = self.source[tag_span].to_string();
             fields.insert(tag.clone(), json!(text));
             lines.insert(tag.clone(), json!(self.line(text_start)));
             self.slot(
@@ -572,6 +634,62 @@ impl Builder<'_> {
         }
         json!({"line":self.line(start),"indent":item.indent(),"text":text,"text_plain":text_plain,"checkbox":checkbox,"fields":fields,"field_lines":lines})
     }
+}
+
+/// Locate the Org description-tag separator on an item's first line, after its
+/// bullet, counter, and checkbox. Returns the tag's end and the description's
+/// start, both relative to `line`.
+///
+/// Org syntax (https://orgmode.org/worg/org-syntax.html#Items) defines the tag
+/// as the text up to the last ` :: ` on the line; Org's item pattern also
+/// accepts a `::` that ends the line (`term ::`). Whitespace means a space or a
+/// tab. A `::` touching other text on either side is ordinary item text.
+fn description_separator(line: &str) -> Option<(usize, usize)> {
+    let bytes = line.as_bytes();
+    let blank = |c: &u8| matches!(c, b' ' | b'\t');
+    // Non-overlapping matches suffice: a valid `::` is preceded by whitespace,
+    // so it can never begin inside an earlier match.
+    let at = line
+        .match_indices("::")
+        .map(|(i, _)| i)
+        .filter(|&i| {
+            i > 0
+                && blank(&bytes[i - 1])
+                && bytes.get(i + 2).is_none_or(blank)
+                && !line[..i].trim().is_empty()
+        })
+        .last()?;
+    let after = &line[at + 2..];
+    Some((at, line.len() - after.trim_start_matches([' ', '\t']).len()))
+}
+
+/// Render `text` as Org renders the first paragraph of an item's contents.
+///
+/// When orgize cut a false description tag out of an item's first line, its
+/// inline objects were parsed from the wrong starting offset, so markup that
+/// spans the false separator (`=X::Y=`) is split. Rendering reparses only the
+/// owned prose behind an ordered bullet with a counter and a checkbox: Org
+/// never gives ordered items a tag, and the counter and checkbox consume any
+/// leading `[@n]` or `[ ]` text, so the prose is parsed exactly as item
+/// contents. The source document itself is never rewritten.
+fn item_prose_plain(text: &str) -> String {
+    const PREFIX: &str = "1. [@1] [ ] ";
+    // Leading whitespace, including the line break left by a tag that ends its
+    // line, belongs to no prose. Item text renders trimmed at its outer edges.
+    let source = format!("{PREFIX}{}", text.trim_start());
+    let org = Org::parse(&source);
+    org.document()
+        .syntax()
+        .descendants()
+        .find_map(Paragraph::cast)
+        .and_then(|p| {
+            let range = paragraph_range(&p)?;
+            Some(plain_range(
+                p.syntax(),
+                &(range.start.max(PREFIX.len())..range.end),
+            ))
+        })
+        .unwrap_or_default()
 }
 
 // Paragraph CST nodes also contain affiliated keywords and post-blank tokens;

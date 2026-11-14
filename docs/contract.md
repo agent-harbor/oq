@@ -43,7 +43,12 @@ schema diagnostics instead of being silently repaired.
 `fields` interprets a list item's first `name: value` line and its aligned
 continuation fields as a description record. Continuation text is retained,
 including multiline values. This is an optional structured view over Org list
-items, not a YAML parser. Native `term :: definition` items also expose fields.
+items, not a YAML parser. A bare `::` is never a field separator. Native
+`term :: definition` items also expose fields, with the definition as the item's
+`text`. As [Org syntax](https://orgmode.org/worg/org-syntax.html#Items) requires,
+only an unordered item's first line can carry a tag, which ends at the last `::`
+with whitespace before it and whitespace or the end of the line after it. Text
+such as `A::B`, `foo ::bar`, or `std::io::Error` stays ordinary item text.
 
 Completed checkboxes accept both `[x]` and `[X]` and expose the normalized state
 `"X"`. Untargeted edits and no-op transformations preserve the original case;
