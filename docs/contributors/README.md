@@ -24,7 +24,13 @@ The original source supplies all exposed content without pre-processing.
 The jq compiler/interpreter is jaq. The schema loader compiles every program
 once, including those of rules in inactive modes, and keeps the compiled
 programs in the `Schema`. Each validation reuses them for every document and
-selected node; clones share them.
+selected node; clones share them. The loader parses jaq's definition library
+once per schema and compiles each program with only the definitions whose names
+it (transitively) mentions, which resolves every call exactly as the whole
+library would. A validation converts the document to jaq's value form once for
+all modes and selectors, and each selected node once for its assertion, line,
+and message programs. `crates/oq-core/tests/evaluation_parity.rs` pins the
+resulting reports, query results, and error texts byte for byte.
 Schema text is passed explicitly to both Rust and JS APIs; overlays do not
 require rebuilding either binary.
 

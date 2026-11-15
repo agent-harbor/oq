@@ -1,4 +1,4 @@
-use crate::expression::Program;
+use crate::expression::{Input, Prelude, Program};
 use crate::{Error, parse};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -141,9 +141,12 @@ impl Schema {
     /// Validate source using only the schema's predicates and diagnostics.
     pub fn validate(&self, source: &str) -> Result<Validation, Error> {
         let document = parse(source)?;
+        // Every mode and selector reads the whole document. Convert it for jaq
+        // once, when the first of them runs, instead of once per program.
+        let mut whole = LazyInput::new(&document.value);
         let mut mode = None;
         for candidate in &self.modes {
-            if boolean(&candidate.when, &candidate.mode.when, &document.value)? {
+            if boolean(&candidate.when, &candidate.mode.when, whole.get()?)? {
                 mode = Some(candidate.mode.name.clone());
                 break;
             }
@@ -163,7 +166,7 @@ impl Schema {
             if !rule.modes.is_empty() && !mode.as_ref().is_some_and(|m| rule.modes.contains(m)) {
                 continue;
             }
-            let selected = compiled.select.run(&document.value)?;
+            let selected = compiled.select.run_input(whole.get()?)?;
             if selected.len() < rule.min_matches {
                 diagnostics.push(Diagnostic {
                     rule_id: rule.id.clone(),
@@ -173,7 +176,10 @@ impl Schema {
                 });
             }
             for node in selected {
-                if single_result(compiled.assertion.run(&node)?)?
+                // The assertion, line, and message programs share one
+                // conversion of the node; the assertion always runs first.
+                let mut node = LazyInput::new(&node);
+                if single_result(compiled.assertion.run_input(node.get()?)?)?
                     .as_bool()
                     .ok_or_else(|| {
                         Error::Schema(format!("rule {} predicate must emit one boolean", rule.id))
@@ -181,7 +187,7 @@ impl Schema {
                 {
                     continue;
                 }
-                let line = single_result(compiled.line.run(&node)?)?;
+                let line = single_result(compiled.line.run_input(node.get()?)?)?;
                 let line = if line.is_null() {
                     None
                 } else {
@@ -198,7 +204,7 @@ impl Schema {
                     )
                 };
                 let message = match &compiled.message_query {
-                    Some(program) => single_result(program.run(&node)?)?
+                    Some(program) => single_result(program.run_input(node.get()?)?)?
                         .as_str()
                         .map(str::to_owned)
                         .ok_or_else(|| {
@@ -226,11 +232,13 @@ impl TryFrom<RawSchema> for Schema {
 
     // Checks run in declaration order and stop at the first failure. Compiling
     // each program here both validates its syntax and produces the program
-    // that every later validation reuses.
+    // that every later validation reuses. All programs share one parse of the
+    // jq prelude.
     fn try_from(raw: RawSchema) -> Result<Self, Self::Error> {
         if raw.version != 1 {
             return Err(Error::Schema("only schema version 1 is supported".into()));
         }
+        let prelude = Prelude::new();
         let mut names = BTreeSet::new();
         let mut modes = Vec::with_capacity(raw.modes.len());
         for mode in raw.modes {
@@ -239,7 +247,7 @@ impl TryFrom<RawSchema> for Schema {
                     "mode names must be nonempty and unique".into(),
                 ));
             }
-            let when = Program::compile(&mode.when)
+            let when = Program::compile_with(&prelude, &mode.when)
                 .map_err(|e| Error::Schema(format!("mode {}: {e}", mode.name)))?;
             modes.push(CompiledMode { mode, when });
         }
@@ -261,7 +269,8 @@ impl TryFrom<RawSchema> for Schema {
                 )));
             }
             let compile = |code: &str| {
-                Program::compile(code).map_err(|e| Error::Schema(format!("rule {}: {e}", rule.id)))
+                Program::compile_with(&prelude, code)
+                    .map_err(|e| Error::Schema(format!("rule {}: {e}", rule.id)))
             };
             let select = compile(&rule.select)?;
             let assertion = compile(&rule.assertion)?;
@@ -288,10 +297,33 @@ fn single_result(values: Vec<Value>) -> Result<Value, Error> {
     Ok(value.clone())
 }
 
-fn boolean(program: &Program, code: &str, value: &Value) -> Result<bool, Error> {
-    single_result(program.run(value)?)?
+fn boolean(program: &Program, code: &str, input: &Input) -> Result<bool, Error> {
+    single_result(program.run_input(input)?)?
         .as_bool()
         .ok_or_else(|| Error::Schema(format!("predicate must emit one boolean: {code}")))
+}
+
+/// A program input converted on first use and then shared.
+///
+/// Converting lazily keeps the order of observable failures unchanged: a
+/// value is converted exactly when the first program that reads it runs, as
+/// it was when every program converted its own input.
+struct LazyInput<'a> {
+    value: &'a Value,
+    input: Option<Input>,
+}
+
+impl<'a> LazyInput<'a> {
+    fn new(value: &'a Value) -> Self {
+        Self { value, input: None }
+    }
+
+    fn get(&mut self) -> Result<&Input, Error> {
+        if self.input.is_none() {
+            self.input = Some(Input::new(self.value)?);
+        }
+        Ok(self.input.as_ref().expect("the input was converted above"))
+    }
 }
 
 /// Load a TOML schema and validate an Org source string.
