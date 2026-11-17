@@ -304,7 +304,14 @@ fn main() {
     if (index === 0) {
       run(
         "cargo",
-        ["build", "--locked", "-p", "oq", "--target-dir", nativeTarget],
+        [
+          "build",
+          "--locked",
+          "-p",
+          "org-query-cli",
+          "--target-dir",
+          nativeTarget,
+        ],
         selected,
         {
           ...environment,
@@ -365,7 +372,7 @@ fn main() {
       ["install", "--ignore-scripts", "--no-audit", "--no-fund", archive],
       consumer,
     );
-    const installed = join(consumer, "node_modules/@agent-harbor/oq");
+    const installed = join(consumer, "node_modules/org-query");
     for (const file of ["index.js", "index.d.ts", "oq.wasm"])
       assert.deepEqual(
         readFileSync(join(installed, "bindings/js/dist", file)),
@@ -379,7 +386,7 @@ fn main() {
       assert.match(declarations, new RegExp(`readonly ${field}[:?]`));
     writeFileSync(
       join(consumer, "consumer.ts"),
-      `import {createOq} from '@agent-harbor/oq';
+      `import {createOq} from 'org-query';
 const oq = await createOq(new Uint8Array());
 const heading = oq.parse('* Example\\n').children[0];
 heading.title_plain satisfies string;
@@ -411,8 +418,8 @@ heading.paragraphs.push(heading.paragraphs[0]);
     const probe = join(consumer, "probe.mjs");
     writeFileSync(
       probe,
-      `import {createOq} from '@agent-harbor/oq'; import {readFileSync} from 'node:fs';
-const bytes = readFileSync(new URL(import.meta.resolve('@agent-harbor/oq/oq.wasm')));
+      `import {createOq} from 'org-query'; import {readFileSync} from 'node:fs';
+const bytes = readFileSync(new URL(import.meta.resolve('org-query/oq.wasm')));
 const oq = await createOq(bytes);
 console.log(JSON.stringify({document:oq.parse(${JSON.stringify(source)}), noop:oq.set(${JSON.stringify(source)},'.')}));`,
     );

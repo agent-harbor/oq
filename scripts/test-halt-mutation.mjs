@@ -43,7 +43,7 @@ try {
       "test",
       "--locked",
       "-p",
-      "oq",
+      "org-query-cli",
       "--test",
       "cli",
       "cli_queries_and_atomic_edits_retain_permissions_and_reject_errors",

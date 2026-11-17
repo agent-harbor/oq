@@ -1,4 +1,4 @@
-//! External API regression: no access to oq-core's private schema DTO or fields.
+//! External API regression: no access to org-query's private schema DTO or fields.
 use oq_core::Schema;
 use serde_json::{Value, json};
 

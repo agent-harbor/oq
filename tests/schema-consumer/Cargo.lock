@@ -332,7 +332,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "oq-core"
+name = "oq-schema-consumer-regression"
+version = "0.0.0"
+dependencies = [
+ "org-query",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "org-query"
 version = "0.1.0"
 dependencies = [
  "jaq-core",
@@ -342,15 +351,6 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
- "toml",
-]
-
-[[package]]
-name = "oq-schema-consumer-regression"
-version = "0.0.0"
-dependencies = [
- "oq-core",
- "serde_json",
  "toml",
 ]
 

@@ -4,7 +4,7 @@ default:
     @just --list
 
 build:
-    @node scripts/logged.mjs build cargo build --locked --release -p oq
+    @node scripts/logged.mjs build cargo build --locked --release -p org-query-cli
 
 test: test-native test-schema-consumer test-bindings test-package test-build-provenance test-source-packages test-dist
 
@@ -24,7 +24,7 @@ build-bindings: npm-dependencies
     @node scripts/logged.mjs bindings-build npm run build
 
 test-bindings: build-bindings
-    @node scripts/logged.mjs native-cli cargo build --locked -p oq
+    @node scripts/logged.mjs native-cli cargo build --locked -p org-query-cli
     @node scripts/logged.mjs bindings npm test
 
 lint:

@@ -142,10 +142,11 @@ Exit 2: `--schema` is required even if a schema file exists nearby.
 
 <!-- oq:discovery:end -->
 
-Install from source with a Rust toolchain:
+Install the `oq` command from source with a Rust toolchain. Its package is
+`org-query-cli`:
 
 ```sh
-cargo install --git https://github.com/agent-harbor/oq --branch dev --locked oq
+cargo install --git https://github.com/agent-harbor/oq --branch dev --locked org-query-cli
 ```
 
 For reproducible installs, replace `--branch dev` with `--rev <commit>`.
@@ -166,7 +167,7 @@ dependency `postinstall` compiles its WASM after source fetching. Yarn checks it
 locked archive checksum first; npm Git selects the pinned commit.
 Provide Cargo/Rust and the `wasm32-unknown-unknown` standard library; the installer
 does not install a compiler. Rebuild a valid prepared source installation with
-`npm rebuild @agent-harbor/oq` or `yarn rebuild @agent-harbor/oq`. A Git fetch with
+`npm rebuild org-query` or `yarn rebuild org-query`. A Git fetch with
 preparation disabled may lack the required inputs; rebuilding cannot supply
 missing fetched files. Use a prebuilt release when build scripts are unavailable.
 The [source package contract](docs/contributors/source-packages.md) explains
@@ -178,17 +179,15 @@ Use `just build-bindings` or `npm run build` to build local WASM explicitly.
 
 ```js
 import { readFile } from "node:fs/promises";
-import { createOq } from "@agent-harbor/oq";
-const wasm = await readFile(
-  new URL(import.meta.resolve("@agent-harbor/oq/oq.wasm")),
-);
+import { createOq } from "org-query";
+const wasm = await readFile(new URL(import.meta.resolve("org-query/oq.wasm")));
 const oq = await createOq(wasm);
 console.log(oq.query("* Notes\n", ".children[].title")); // ['Notes']
 ```
 
-The Rust API is available as `oq-core` in the same repository. Consumers can pin
-its Git revision directly; no sibling checkout or workspace-relative dependency
-is needed. See the [contract](docs/contract.md) for schema examples and supported
+The Rust API is the `org-query` package (library crate `oq_core`) in the same
+repository. Consumers can pin its Git revision directly; no sibling checkout or
+workspace-relative dependency is needed. See the [contract](docs/contract.md) for schema examples and supported
 edit boundaries, and [AGENTS.md](AGENTS.md) for local verification commands.
 
 Released under the [Apache License 2.0](LICENSE).

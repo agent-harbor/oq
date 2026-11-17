@@ -216,7 +216,8 @@ schema input; it requires no Rust rebuild.
 
 ## Library and WebAssembly
 
-`oq_core::{parse, query, set, validate, Schema}` accept source strings; all
+The `org-query` crate (library name `oq_core`) exports
+`oq_core::{parse, query, set, validate, Schema}`. They accept source strings; all
 fallible operations return `Result`. Filesystem writes belong to the CLI only.
 No library operation exits the process or reads ambient configuration.
 

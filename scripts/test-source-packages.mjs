@@ -352,12 +352,14 @@ function compilerRecords(directory) {
     });
 }
 
-function runtimeProbe(consumer) {
+// The legacy archive counterfactual installs the package under its former
+// name, `@agent-harbor/oq`; every current package is `org-query`.
+function runtimeProbe(consumer, name = "org-query") {
   const script = join(consumer, "probe.mjs");
   writeFileSync(
     script,
-    `import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{createOq}from'@agent-harbor/oq';
-const source=${JSON.stringify(sourceText)};const bytes=readFileSync(new URL(import.meta.resolve('@agent-harbor/oq/oq.wasm')));const oq=await createOq(bytes);const h=oq.parse(source).children[0];
+    `import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{createOq}from'${name}';
+const source=${JSON.stringify(sourceText)};const bytes=readFileSync(new URL(import.meta.resolve('${name}/oq.wasm')));const oq=await createOq(bytes);const h=oq.parse(source).children[0];
 assert.equal(h.title,'=Title= 雪');assert.equal(h.title_plain,'Title 雪');assert.equal(h.items[0].checkbox,'X');assert.equal(h.items[0].text,'Read [[file:guide.org]]');assert.equal(h.items[0].text_plain,'Read file:guide.org');
 assert.deepEqual(h.tables[0][0].cells,['','alpha','','gamma','','omega']);assert.deepEqual(h.paragraphs,[{text:'Body /text/.\\r\\n',plain:'Body text.\\r\\n',line:2,start:15,end:29}]);
 assert.equal(oq.set(source,'.'),source);assert.equal(oq.set(source,'.children[0].tables[0][0].cells[2]="filled"'),source.replace('alpha ||','alpha |filled|'));assert.equal(oq.set(source,'.children[0].title="Changed"'),source.replace('=Title= 雪','Changed'));assert.throws(()=>oq.set(source,'.children[0].title_plain="bad"'));
@@ -368,7 +370,7 @@ console.log('installed public exports and literal engine assertions passed');`,
 
 function probe(consumer) {
   runtimeProbe(consumer);
-  const installed = join(consumer, "node_modules/@agent-harbor/oq");
+  const installed = join(consumer, "node_modules/org-query");
   assert.equal(packageLayout(installed), "source");
   assert.equal(existsSync(join(installed, "oq-checkout.json")), false);
   assert.equal(existsSync(join(installed, "Cargo.toml")), false);
@@ -387,7 +389,7 @@ function probe(consumer) {
     );
   writeFileSync(
     join(consumer, "consumer.ts"),
-    `import{createOq}from'@agent-harbor/oq';
+    `import{createOq}from'org-query';
 const oq=await createOq(new Uint8Array());const h=oq.parse('* Example\\n').children[0];h.title_plain satisfies string;h.items[0].text_plain satisfies string;h.paragraphs[0].plain satisfies string;
 // @ts-expect-error read-only projection
 h.title_plain='bad';
@@ -490,7 +492,7 @@ function assertInstalledCompilation(state, installed) {
   assert.equal(
     required.size,
     0,
-    "both oq-core and oq-wasm must really compile from installed sources",
+    "both org-query (oq_core) and oq-wasm must really compile from installed sources",
   );
   cleanProducer(state);
 }
@@ -665,7 +667,7 @@ try {
       mkdirSync(consumer);
       writeFileSync(
         join(consumer, "package.json"),
-        `${JSON.stringify({ name: "source-consumer", private: true, type: "module", packageManager: "yarn@4.13.0", dependencies: { "@agent-harbor/oq": repo.dependency } }, null, 2)}\n`,
+        `${JSON.stringify({ name: "source-consumer", private: true, type: "module", packageManager: "yarn@4.13.0", dependencies: { "org-query": repo.dependency } }, null, 2)}\n`,
       );
       if (manager === "yarn") {
         writeFileSync(
@@ -754,14 +756,14 @@ try {
     if (manager === "npm")
       run(
         "npm",
-        ["rebuild", "@agent-harbor/oq", "--foreground-scripts"],
+        ["rebuild", "org-query", "--foreground-scripts"],
         first.consumer,
         rebuildState.env,
       );
     else
       run(
         process.execPath,
-        [yarn, "rebuild", "@agent-harbor/oq"],
+        [yarn, "rebuild", "org-query"],
         first.consumer,
         rebuildState.env,
       );
@@ -867,7 +869,7 @@ try {
         ? /YN0018:.*remote archive doesn't match the expected checksum/
         : undefined,
     );
-    if (!index) runtimeProbe(consumer);
+    if (!index) runtimeProbe(consumer, "@agent-harbor/oq");
     const lock = readFileSync(join(consumer, "yarn.lock"));
     if (legacyLock)
       assert.deepEqual(

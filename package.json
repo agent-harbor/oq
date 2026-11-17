@@ -1,5 +1,5 @@
 {
-  "name": "@agent-harbor/oq",
+  "name": "org-query",
   "version": "0.1.0",
   "description": "Query, edit, and validate Org-mode documents with the shared Rust engine",
   "license": "Apache-2.0",

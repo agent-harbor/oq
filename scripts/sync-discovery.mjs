@@ -25,9 +25,9 @@ const links = `## Documentation
 - [Full](llms-full.txt): complete reference.
 `;
 const short = `# oq
-> Query, edit and validate Org documents through one Rust engine.
+> Query, edit and validate Org documents via one Rust engine.
 
-Install: \`cargo install --git https://github.com/agent-harbor/oq --branch dev --locked oq\`
+Install: \`cargo install --git https://github.com/agent-harbor/oq --branch dev --locked org-query-cli\`
 Nix: \`nix run github:agent-harbor/oq/dev -- --help\`
 Git JS needs Rust+scripts; release npm archives are prebuilt.
 
@@ -58,7 +58,7 @@ const options = optionLines
   })
   .join("\n");
 const full = `# oq complete technical reference
-> Query, edit and validate Org documents through one Rust engine.
+> Query, edit and validate Org documents via one Rust engine.
 
 ## Compiled CLI contract
 \`\`\`text
@@ -90,20 +90,20 @@ replacement, retaining permissions and rejecting symlinks/read-only files.
 Treat jq predicates as caller-supplied code: CPU/memory use is not sandboxed.
 
 ## Libraries and architecture
-oq-core provides parse(source), query(source, expression), set(source, expression),
+org-query (Rust crate oq_core) provides parse(source), query(source, expression), set(source, expression),
 validate(source, schema_toml), and Schema::from_toml(schema_toml). Fallible Rust
 operations return Result, never terminate the host process, and do not perform
 CLI filesystem I/O. The CLI adapts these APIs to files and exit codes.
 
-The @agent-harbor/oq package exports async createOq(bytes_or_module). Await it to
+The org-query npm package exports async createOq(bytes_or_module). Await it to
 get parse, query, set and validate methods. It executes the same Rust core through
 WebAssembly, with no global CLI dependency or duplicate JavaScript parser. The
 typed wrapper owns and frees buffers and turns structured errors into exceptions.
 Git dependencies fetch prepared JS/declarations and Rust sources. Their enabled
 postinstall builds WASM after fetching; Yarn verifies the locked archive checksum,
 while npm Git selects the pinned commit. Provide Cargo,
-Rust and wasm32-unknown-unknown. npm rebuild @agent-harbor/oq or yarn rebuild
-@agent-harbor/oq rebuilds installed sources. Release npm archives contain WASM
+Rust and wasm32-unknown-unknown. npm rebuild org-query or yarn rebuild
+org-query rebuilds installed sources. Release npm archives contain WASM
 and have no Rust install hook. Root npm ci/install prepares source inputs only;
 contributors explicitly run npm run build or just build-bindings for local WASM.
 See [source package layouts](docs/contributors/source-packages.md).

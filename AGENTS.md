@@ -18,15 +18,15 @@ Run `just test` (native Cargo tests plus actual Node/WASM/CLI parity), `just lin
 preparation builds and takes several minutes; run it when developing or reviewing
 changes here. `just test-build-provenance` focuses on source/package integrity. Use
 `just test-source-packages` for actual npm/Yarn Git archive and installation checks.
-Use `cargo test -p oq-core --test engine <name>` for iteration, followed by the complete
+Use `cargo test -p org-query --test engine <name>` for iteration, followed by the complete
 suite. Tests run through Cargo/Node; there is no Reprobuild recorded-test history.
 Every runner keeps a unique full-output log under `.result/logs/`; failures print
 the path and size. Real CLI subprocesses additionally retain separate argv/output
 logs. Do not weaken assertions, silently skip tests, or replace the real WASM
 module with a JavaScript implementation.
 
-`crates/oq-core` owns parsing, jq evaluation, source spans, and generic schemas.
-`crates/oq` owns filesystem/CLI adaptation. `crates/oq-wasm` owns only the documented
+`crates/oq-core` (package `org-query`) owns parsing, jq evaluation, source spans, and generic schemas.
+`crates/oq` (package `org-query-cli`, binary `oq`) owns filesystem/CLI adaptation. `crates/oq-wasm` owns only the documented
 allocation ABI. `bindings/js` owns typed transport and actual WASM tests. Consumer
 grammars belong in declarative schema data, not Rust branches.
 

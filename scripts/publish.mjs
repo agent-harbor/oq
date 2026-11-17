@@ -31,7 +31,7 @@ for (const artifact of artifacts.filter((f) => /\.(tar\.gz|tgz)$/.test(f))) {
   )
     throw new Error(`Missing signatures for ${artifact}`);
 }
-run("cargo", ["publish", "--locked", "-p", "oq-core"]);
+run("cargo", ["publish", "--locked", "-p", "org-query"]);
 run("npm", ["publish", "--access", "public", npm]);
 writeFileSync(
   ".result/release-notes.txt",

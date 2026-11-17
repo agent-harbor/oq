@@ -1,7 +1,7 @@
 # oq
-> Query, edit and validate Org documents through one Rust engine.
+> Query, edit and validate Org documents via one Rust engine.
 
-Install: `cargo install --git https://github.com/agent-harbor/oq --branch dev --locked oq`
+Install: `cargo install --git https://github.com/agent-harbor/oq --branch dev --locked org-query-cli`
 Nix: `nix run github:agent-harbor/oq/dev -- --help`
 Git JS needs Rust+scripts; release npm archives are prebuilt.
 

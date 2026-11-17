@@ -46,7 +46,7 @@ function run(command, args, cwd = root, env = process.env) {
 }
 try {
   const version = JSON.parse(readFileSync("package.json", "utf8")).version;
-  const archive = resolve(".result", `agent-harbor-oq-${version}.tgz`);
+  const archive = resolve(".result", `org-query-${version}.tgz`);
   assert.ok(
     existsSync(archive),
     "run just package to build the prebuilt archive",
@@ -77,7 +77,7 @@ try {
     consumer,
     runtimeEnvironment,
   );
-  const installed = join(consumer, "node_modules/@agent-harbor/oq");
+  const installed = join(consumer, "node_modules/org-query");
   const manifest = JSON.parse(
     readFileSync(join(installed, "package.json"), "utf8"),
   );
@@ -93,8 +93,8 @@ try {
       `
     import assert from 'node:assert/strict';
     import { readFileSync } from 'node:fs';
-    import { createOq } from '@agent-harbor/oq';
-    const oq = await createOq(readFileSync(new URL(import.meta.resolve('@agent-harbor/oq/oq.wasm'))));
+    import { createOq } from 'org-query';
+    const oq = await createOq(readFileSync(new URL(import.meta.resolve('org-query/oq.wasm'))));
     assert.deepEqual(oq.query('* Consumer 雪\\n', '.children[].title'), ['Consumer 雪']);
     assert.equal(oq.set('* A\\n', '.children[0].title="B"'), '* B\\n');
     const source = '* =Title=\\nBody /text/.\\n- [x] Read [[file:guide.org]]\\n| | value ||\\n';

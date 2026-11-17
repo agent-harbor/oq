@@ -1,5 +1,5 @@
 [package]
-name = "oq"
+name = "org-query-cli"
 description = "Query, edit, and validate Org-mode documents"
 version.workspace = true
 edition.workspace = true
@@ -7,8 +7,17 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# The installed command stays `oq`, whatever the package is called, and the
+# library target keeps the name `src/main.rs` imports.
+[lib]
+name = "oq"
+
+[[bin]]
+name = "oq"
+path = "src/main.rs"
+
 [dependencies]
-oq-core.workspace = true
+org-query.workspace = true
 serde_json.workspace = true
 tempfile = "3.23"
 

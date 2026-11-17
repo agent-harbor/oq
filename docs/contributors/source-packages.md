@@ -74,8 +74,8 @@ already prepared source archive installed without its build hook retains its
 inputs but needs a standard rebuild with scripts enabled to supply WASM. If Git
 preparation was disabled too, required fetched inputs may be missing: that layout
 fails explicitly and cannot be repaired by rebuilding absent sources. A prebuilt
-release is appropriate when build scripts are unavailable. npm's `npm rebuild @agent-harbor/oq`
-and Yarn's `yarn rebuild @agent-harbor/oq` rebuild installed source packages;
+release is appropriate when build scripts are unavailable. npm's `npm rebuild org-query`
+and Yarn's `yarn rebuild org-query` rebuild installed source packages;
 prebuilt release packages have no Rust rebuild hook.
 
 ## Canonical text and staging

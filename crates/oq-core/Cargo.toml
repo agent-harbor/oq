@@ -1,11 +1,16 @@
 [package]
-name = "oq-core"
+name = "org-query"
 description = "Lossless Org-mode queries, edits, and declarative validation"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+
+# The library keeps the crate name `oq_core`, so code written against it
+# (`use oq_core::...`) is unaffected by the package name.
+[lib]
+name = "oq_core"
 
 [dependencies]
 serde.workspace = true

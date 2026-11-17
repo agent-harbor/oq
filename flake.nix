@@ -53,7 +53,7 @@
             cargoLock.lockFile = ./Cargo.lock;
             cargoBuildFlags = [
               "-p"
-              "oq"
+              "org-query-cli"
             ];
             cargoTestFlags = [ "--workspace" ];
             meta.license = pkgs.lib.licenses.asl20;

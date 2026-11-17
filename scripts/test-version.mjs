@@ -61,14 +61,14 @@ try {
       .packages[""].version,
     "1.2.3",
   );
-  for (const name of ["oq", "oq-core", "oq-wasm"])
+  for (const name of ["org-query-cli", "org-query", "oq-wasm"])
     assert.match(
       readFileSync(join(temporary, "Cargo.lock"), "utf8"),
       new RegExp(`name = "${name}"\\nversion = "1.2.3"`),
     );
   assert.match(
     readFileSync(join(temporary, "tests/schema-consumer/Cargo.lock"), "utf8"),
-    /name = "oq-core"\nversion = "1.2.3"/,
+    /name = "org-query"\nversion = "1.2.3"/,
   );
   const cargo = join(temporary, "Cargo.toml");
   writeFileSync(

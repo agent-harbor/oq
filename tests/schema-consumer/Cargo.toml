@@ -8,6 +8,6 @@ publish = false
 [workspace]
 
 [dependencies]
-oq-core = { path = "../../crates/oq-core" }
+org-query = { path = "../../crates/oq-core" }
 serde_json = "1.0.145"
 toml = "0.9"

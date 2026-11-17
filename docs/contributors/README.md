@@ -14,7 +14,7 @@ Keep the document engine independent of any application's schemas. Public API
 documentation should explain errors and preservation guarantees. Tests should use
 real Org documents and filesystem boundaries wherever possible.
 
-The concrete Org tree is provided by orgize; `oq-core` adds source ranges and a
+The concrete Org tree is provided by orgize; `org-query` adds source ranges and a
 JSON view. Org's literal-block comma-quoting rules apply: `,*` inside a source
 or example block is literal text, while an unescaped column-zero heading remains
 an outline node. See the [Org manual](https://orgmode.org/manual/Literal-Examples.html).
@@ -62,7 +62,7 @@ and the exact Rust subtree; dependency `postinstall` always builds that subtree
 after fetched-source selection/validation, even if a previous WASM survives.
 Yarn verifies the archive checksum; npm Git identifies the pinned commit.
 Git installation needs enabled scripts, Cargo/Rust, and the WASM standard
-library. Normal `npm rebuild @agent-harbor/oq` / `yarn rebuild @agent-harbor/oq`
+library. Normal `npm rebuild org-query` / `yarn rebuild org-query`
 build the installed sources again. See the [layout/lifecycle contract](source-packages.md).
 
 `just test-build-provenance` additionally prepares two same-version source

@@ -1,7 +1,7 @@
 # oq documentation
 
 `oq` queries, edits, and validates Org-mode documents through one Rust engine.
-Use the command-line application, the reusable `oq-core` crate, or the compiled
+Use the command-line application, the reusable `org-query` crate, or the compiled
 WebAssembly package for JavaScript and TypeScript.
 
 See the [contract](contract.md) for the parsed document model, query examples,

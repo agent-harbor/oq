@@ -14,7 +14,15 @@ if (process.platform === "win32") {
 }
 const result = spawnSync(
   "cargo",
-  ["build", "--locked", "--release", "-p", "oq", "--target", nativeTarget()],
+  [
+    "build",
+    "--locked",
+    "--release",
+    "-p",
+    "org-query-cli",
+    "--target",
+    nativeTarget(),
+  ],
   { env, stdio: "inherit" },
 );
 if (result.error) throw result.error;

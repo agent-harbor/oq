@@ -377,16 +377,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "oq"
+name = "oq-wasm"
 version = "0.1.0"
 dependencies = [
- "oq-core",
+ "org-query",
+ "serde",
  "serde_json",
- "tempfile",
 ]
 
 [[package]]
-name = "oq-core"
+name = "org-query"
 version = "0.1.0"
 dependencies = [
  "jaq-core",
@@ -400,12 +400,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "oq-wasm"
+name = "org-query-cli"
 version = "0.1.0"
 dependencies = [
- "oq-core",
- "serde",
+ "org-query",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
