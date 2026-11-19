@@ -31,7 +31,10 @@ for (const artifact of artifacts.filter((f) => /\.(tar\.gz|tgz)$/.test(f))) {
   )
     throw new Error(`Missing signatures for ${artifact}`);
 }
-run("cargo", ["publish", "--locked", "-p", "org-query"]);
+// Both crates.io packages: the library and the CLI that installs `oq`. One
+// multi-package publish uploads them in dependency order and waits for the
+// library to reach the index before the CLI that depends on it.
+run("cargo", ["publish", "--locked", "-p", "org-query", "-p", "org-query-cli"]);
 run("npm", ["publish", "--access", "public", npm]);
 writeFileSync(
   ".result/release-notes.txt",
