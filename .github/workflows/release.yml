@@ -5,9 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
+  # The full CI suite, without secrets: its log mirror is skipped for tags.
   verify:
     uses: ./.github/workflows/ci.yml
-    secrets: inherit
   archives:
     needs: verify
     strategy:
@@ -36,9 +36,12 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: .node-version
+          package-manager-cache: false
       - run: node scripts/toolchain-config.mjs
         id: toolchain
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
@@ -49,20 +52,53 @@ jobs:
         with:
           tool: just@1.51.0
       - run: just dist
+      # Publish-job inputs: kept for GitHub's 30-day re-run window, so that
+      # re-running a failed publish job reuses these exact archives.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: release-native-${{ matrix.name }}
           path: .result/dist/*.tar.gz*
-          retention-days: 1
+          retention-days: 30
+      # Release logs are the build evidence for a published version; 90 days,
+      # the longest a public repository can keep them, covers investigating
+      # reports against a release well after it ships.
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: release-logs-${{ matrix.name }}
           path: .result/logs/
           include-hidden-files: true
-          retention-days: 1
+          retention-days: 90
+  # Builds the npm archive and checks that the crates package and build from
+  # their packaged sources. Dependency builds run here, in a job without
+  # secrets, so the publish job runs no third-party build code.
+  packages:
+    needs: verify
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
+      - run: nix develop --command just release-package
+      - run: nix develop --command just release-crates
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: release-npm
+          path: .result/release/*.tgz
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: release-logs-packages
+          path: .result/logs/
+          include-hidden-files: true
+          retention-days: 90
+  # The only job that reads the `release` environment's secrets. Each secret
+  # is passed only to the step that uses it.
   publish:
-    needs: archives
+    needs: [archives, packages]
     runs-on: [self-hosted, linux, x64]
     timeout-minutes: 30
     permissions:
@@ -72,53 +108,63 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: metacraft-labs/metacraft-github-actions/assert-workflow-triggers@78e370308303988eaec3cdae42ebf7b48021e550
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           pattern: release-native-*
           path: .result/release/
           merge-multiple: true
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: release-npm
+          path: .result/release/
       - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: .node-version
+          package-manager-cache: false
           registry-url: https://registry.npmjs.org
-      - run: nix develop --command just release-package
-      - run: nix develop --command just release-sign
+      - name: Check the release tag
+        run: nix develop --command node scripts/release-preflight.mjs
+      - name: Sign archives and checksums
+        run: nix develop --command just release-sign
         env:
-          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
-          RELEASE_GPG_FINGERPRINT: ${{ vars.RELEASE_GPG_FINGERPRINT }}
-          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
-      - run: nix develop --command node scripts/publish.mjs
+          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      # release-sign removes its private GnuPG home itself; this also covers a
+      # signing step that was cancelled or killed before it could.
+      - name: Remove the imported signing key
+        if: always()
+        run: |
+          shopt -s nullglob
+          for home in .result/release/.signing-*/; do
+            nix develop --command gpgconf --homedir "$home" --kill all || true
+            rm -rf "$home"
+          done
+      - name: Upload to downloads.agent-harbor.com/oq/v<version>
+        run: nix develop --command just release-upload versioned
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - name: Publish crates, npm package, and GitHub release
+        run: nix develop --command node scripts/publish.mjs
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           GH_TOKEN: ${{ github.token }}
+      - name: Point downloads.agent-harbor.com/oq/latest at this release
+        run: nix develop --command just release-upload latest
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: publish-logs
           path: .result/logs/
           include-hidden-files: true
-          retention-days: 1
-  archive:
-    needs: [archives, publish]
-    if: always()
-    runs-on: [self-hosted, linux, x64]
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
-        with:
-          path: .result/ci-artifacts/
-      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
-      - name: Mirror release evidence
-        continue-on-error: true
-        env:
-          MCL_S3_ARTIFACTS_ENDPOINT: ${{ vars.MCL_S3_ARTIFACTS_ENDPOINT }}
-          MCL_S3_ARTIFACTS_BUCKET: ${{ vars.MCL_S3_ARTIFACTS_BUCKET }}
-          MCL_S3_ARTIFACTS_REGION: ${{ vars.MCL_S3_ARTIFACTS_REGION }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.MCL_S3_ARTIFACTS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.MCL_S3_ARTIFACTS_SECRET_ACCESS_KEY }}
-          AWS_EC2_METADATA_DISABLED: "true"
-        run: nix shell --inputs-from . nixpkgs#awscli2 --command bash scripts/mirror-artifacts.sh .result/ci-artifacts
+          retention-days: 90

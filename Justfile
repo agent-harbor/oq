@@ -63,6 +63,8 @@ test-dist: dist
 
 test-release:
     @node scripts/logged.mjs release-signing node scripts/test-release.mjs
+    @node scripts/logged.mjs release-upload node scripts/test-release-upload.mjs
+    @node scripts/logged.mjs release-publish node scripts/test-publish.mjs
     @node scripts/logged.mjs versioning node scripts/test-version.mjs
 
 test-halt-mutation:
@@ -72,8 +74,14 @@ release-package: npm-dependencies
     @mkdir -p .result/release
     @node scripts/logged.mjs release-package node scripts/pack-release.mjs .result/release
 
+release-crates:
+    @node scripts/logged.mjs release-crates cargo package --locked -p org-query -p org-query-cli
+
 release-sign:
     @node scripts/logged.mjs release-signing node scripts/release-sign.mjs
+
+release-upload stage:
+    @node scripts/logged.mjs release-upload-{{stage}} node scripts/release-upload.mjs {{stage}}
 
 mirror-artifacts:
     @bash scripts/mirror-artifacts.sh .result/ci-artifacts

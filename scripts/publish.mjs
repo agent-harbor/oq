@@ -1,53 +1,139 @@
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+/**
+ * Publish a release: the `org-query` and `org-query-cli` crates, the
+ * `org-query` npm package, and the GitHub release with the signed archives.
+ *
+ * Every step first asks its registry whether this version is already there and
+ * skips it if so, so a rerun after a partial publish completes the remaining
+ * steps instead of failing on the published ones.
+ */
+import { readdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-const version = /\[workspace.package\]\s*version = "([^"]+)"/.exec(
-  readFileSync("Cargo.toml", "utf8"),
-)?.[1];
-const tag = process.env.GITHUB_REF_NAME;
-if (tag !== `v${version}`)
-  throw new Error("Release tag must match the workspace version");
-for (const name of ["CARGO_REGISTRY_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN"]) {
-  if (!process.env[name])
-    throw new Error(`Missing publishing credential ${name}`);
+import { checkReleaseRef, releaseVersion } from "./release-preflight.mjs";
+
+/** Crates in dependency order: the CLI depends on the library. */
+export const crates = ["org-query", "org-query-cli"];
+export const npmPackage = "org-query";
+const userAgent = "oq-release (https://github.com/agent-harbor/oq)";
+
+/**
+ * Whether `url` names a published version: 200 means published, 404 means
+ * not; anything else is an error rather than a guess.
+ */
+export async function published(url, isYanked = () => false) {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, {
+      headers: { "User-Agent": userAgent, Accept: "application/json" },
+    });
+    if (response.status === 404) return false;
+    if (response.ok) {
+      if (isYanked(await response.json()))
+        throw new Error(`${url} is yanked; release a new version instead`);
+      return true;
+    }
+    if (attempt === 5 || response.status < 500)
+      throw new Error(`${url} answered HTTP ${response.status}`);
+    await new Promise((r) => setTimeout(r, attempt * 2000));
+  }
 }
-function run(command, args) {
-  const result = spawnSync(command, args, { stdio: "inherit" });
+
+export function crateUrl(name, version, base = "https://crates.io") {
+  return `${base}/api/v1/crates/${name}/${version}`;
+}
+
+export function npmUrl(name, version, base = "https://registry.npmjs.org") {
+  return `${base}/${name}/${version}`;
+}
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, { stdio: "inherit", ...options });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`${command} failed`);
+  if (result.status !== 0) throw new Error(`${command} ${args[0]} failed`);
+  return result;
 }
-run("git", ["merge-base", "--is-ancestor", "HEAD", "origin/stable"]);
-const directory = ".result/release";
-const artifacts = readdirSync(directory)
-  .filter((f) => /\.(tar\.gz|tgz|sha256|asc)$/.test(f))
-  .map((f) => join(directory, f));
-const npm = artifacts.find((f) => f.endsWith(".tgz"));
-if (!npm || !artifacts.some((f) => f.endsWith(".tar.gz")))
-  throw new Error("Native and WASM release archives are required");
-for (const artifact of artifacts.filter((f) => /\.(tar\.gz|tgz)$/.test(f))) {
-  if (
-    !artifacts.includes(`${artifact}.asc`) ||
-    !artifacts.includes(`${artifact}.sha256.asc`)
-  )
-    throw new Error(`Missing signatures for ${artifact}`);
+
+async function main() {
+  const version = releaseVersion();
+  checkReleaseRef(version);
+  const tag = `v${version}`;
+  for (const name of ["CARGO_REGISTRY_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN"]) {
+    if (!process.env[name])
+      throw new Error(`Missing publishing credential ${name}`);
+  }
+  const directory = ".result/release";
+  const artifacts = readdirSync(directory)
+    .filter((f) => /\.(tar\.gz|tgz|sha256|asc)$/.test(f))
+    .map((f) => join(directory, f));
+  const npm = artifacts.filter((f) => f.endsWith(".tgz"));
+  if (npm.length !== 1 || !artifacts.some((f) => f.endsWith(".tar.gz")))
+    throw new Error("Native archives and one npm release archive are required");
+  for (const artifact of artifacts.filter((f) => /\.(tar\.gz|tgz)$/.test(f))) {
+    if (
+      !artifacts.includes(`${artifact}.asc`) ||
+      !artifacts.includes(`${artifact}.sha256.asc`)
+    )
+      throw new Error(`Missing signatures for ${artifact}`);
+  }
+
+  // One multi-package publish uploads the missing crates in dependency order
+  // and waits for each to reach the crates.io index before publishing the
+  // crates that depend on it. The release workflow's unprivileged `packages`
+  // job already built both crates from their packaged sources
+  // (`just release-crates`), so this job runs no dependency build scripts.
+  const missing = [];
+  for (const name of crates) {
+    if (
+      await published(
+        crateUrl(name, version),
+        (body) => body?.version?.yanked === true,
+      )
+    )
+      console.log(`crates.io already has ${name} ${version}; skipping`);
+    else missing.push(name);
+  }
+  if (missing.length > 0)
+    run("cargo", [
+      "publish",
+      "--locked",
+      "--no-verify",
+      ...missing.flatMap((name) => ["-p", name]),
+    ]);
+
+  if (await published(npmUrl(npmPackage, version)))
+    console.log(`npm already has ${npmPackage} ${version}; skipping`);
+  else run("npm", ["publish", "--access", "public", npm[0]]);
+
+  writeFileSync(
+    ".result/release-notes.txt",
+    `oq ${version}\n\nNative Org document tools and the shared Rust/WebAssembly package. SHA-256 checksums and detached signatures accompany the archives, which are also available from https://downloads.agent-harbor.com/oq/${tag}/.\n`,
+  );
+  const view = spawnSync("gh", ["release", "view", tag, "--json", "tagName"], {
+    encoding: "utf8",
+  });
+  if (view.error) throw view.error;
+  if (view.status === 0) {
+    console.log(`GitHub release ${tag} exists; uploading its assets again`);
+    run("gh", ["release", "upload", tag, "--clobber", ...artifacts]);
+  } else if (/release not found/i.test(view.stderr)) {
+    run("gh", [
+      "release",
+      "create",
+      tag,
+      "--verify-tag",
+      "--title",
+      `oq ${version}`,
+      "--notes-file",
+      ".result/release-notes.txt",
+      ...artifacts,
+    ]);
+  } else {
+    throw new Error(`gh release view failed: ${view.stderr}`);
+  }
 }
-// Both crates.io packages: the library and the CLI that installs `oq`. One
-// multi-package publish uploads them in dependency order and waits for the
-// library to reach the index before the CLI that depends on it.
-run("cargo", ["publish", "--locked", "-p", "org-query", "-p", "org-query-cli"]);
-run("npm", ["publish", "--access", "public", npm]);
-writeFileSync(
-  ".result/release-notes.txt",
-  `oq ${version}\n\nNative Org document tools and the shared Rust/WebAssembly package. SHA-256 checksums and detached signatures accompany the archives.\n`,
-);
-run("gh", [
-  "release",
-  "create",
-  tag,
-  "--verify-tag",
-  "--title",
-  `oq ${version}`,
-  "--notes-file",
-  ".result/release-notes.txt",
-  ...artifacts,
-]);
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+)
+  await main();

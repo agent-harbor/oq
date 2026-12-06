@@ -86,9 +86,78 @@ Native archive builds select musl on Linux and static CRT on MSVC, following the
 The extracted-artifact test checks ELF interpreter absence on Linux and PE import
 tables for dynamic CRT dependencies on Windows, then executes the archived CLI.
 Nix packages are built on the three Nix-capable legs. Every job preserves logs;
-an archive job mirrors them to the configured S3-compatible artifact store.
+the CI archive job mirrors them to the configured S3-compatible artifact store,
+except in release runs, which call CI without secrets.
 Repository onboarding supplies `MCL_S3_ARTIFACTS_*` variables/secrets. The mirror
 is advisory and reports absent configuration; test prerequisites always fail if
-missing. Tags trigger the release workflow, which requires a tag reachable from
-`stable`, signing credentials, and publishing tokens. Do not create tags or
-publish packages as part of ordinary feature work.
+missing. Do not create tags or publish packages as part of ordinary feature work.
+
+## Releases
+
+A `v<version>` tag triggers `.github/workflows/release.yml`. The tag must equal
+the workspace version (`v0.1.0` for version `0.1.0`) and be reachable from
+`stable`. After the full CI suite passes, jobs without secrets build the native
+archives on every platform leg, build the npm archive (`just release-package`),
+and build both crates from their packaged sources (`just release-crates`).
+
+The `publish` job is the only job that reads secrets. It runs in the `release`
+GitHub Environment; if that environment limits deployments to selected refs, it
+must allow `v*` tags. The environment provides:
+
+| Secret                  | Used for                                                                  |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `GPG_SIGNING_KEY`       | base64 of the armored or binary secret-key export that signs the release  |
+| `GPG_KEY_ID`            | that key's full fingerprint; signing fails unless the imported key has it |
+| `GPG_PASSPHRASE`        | the key's passphrase (empty for an unprotected key)                       |
+| `CLOUDFLARE_ACCOUNT_ID` | the R2 endpoint `https://<account>.r2.cloudflarestorage.com`              |
+| `R2_ACCESS_KEY_ID`      | R2 S3 credentials with read/write access to `downloads-agent-harbor`      |
+| `R2_SECRET_ACCESS_KEY`  | (as above)                                                                |
+| `CARGO_REGISTRY_TOKEN`  | publishing `org-query` and `org-query-cli` to crates.io                   |
+| `NPM_TOKEN`             | publishing `org-query` to npm                                             |
+
+Each secret reaches only the step that uses it. In order, the job:
+
+- checks the tag (`scripts/release-preflight.mjs`);
+- signs (`just release-sign`): imports the key into a private temporary GnuPG
+  home, writes each archive's `.sha256`, and writes detached armored
+  signatures `.asc` of the archive and of its checksum file, verifying each.
+  The home is removed afterwards, and an `if: always()` step removes it even
+  when signing is interrupted;
+- uploads to `oq/v<version>/` (`just release-upload versioned`);
+- publishes (`scripts/publish.mjs`): the crates `org-query` then
+  `org-query-cli` in one `cargo publish`, which waits for the library to reach
+  the crates.io index before publishing the CLI, then the npm package
+  `org-query`, then the GitHub release with all archives, checksums, and
+  signatures;
+- points `oq/latest/` at the release (`just release-upload latest`).
+
+Every step can run again after a partial release. Publishing asks crates.io
+and npm whether the version exists and skips what is already published (a
+yanked crate version fails instead), and an existing GitHub release receives
+its assets again. Re-run the failed `publish` job rather than the whole
+workflow: it reuses the archives its run already built, which are kept for 30
+days. Release logs are kept for 90 days as the build evidence of a published
+version.
+
+Downloads are served from the R2 bucket `downloads-agent-harbor` at
+`https://downloads.agent-harbor.com`, with rclone from the development shell:
+
+- `oq/v<version>/` holds every archive under its released name, such as
+  `oq-v0.1.0-linux-x64.tar.gz` or `org-query-0.1.0.tgz`, each with `.asc`,
+  `.sha256`, and `.sha256.asc`. These objects are cached as immutable. An
+  upload never replaces an archive or checksum with different bytes; it fails
+  instead. A rerun may replace signatures, which sign the same bytes.
+- `oq/latest/` holds exactly the newest release under versionless names:
+  `oq-latest-<platform>-<arch>.tar.gz` and `org-query-latest.tgz`, each with
+  the same four companions. The archives and signatures are byte-identical to
+  the versioned ones, so `gpg --verify oq-latest-linux-x64.tar.gz.asc
+oq-latest-linux-x64.tar.gz` verifies the alias. The `.sha256` file is the
+  versioned one and names the versioned archive, which tells the version that
+  `latest` holds. These objects are served with `Cache-Control: no-cache`.
+  Objects of earlier releases are removed from `oq/latest/`; prereleases and
+  releases older than its current contents leave it unchanged.
+
+Both upload stages download every object again and compare it byte for byte
+with the local file. `just test-release` tests signing with a real disposable
+GnuPG key, uploads with real rclone against a local S3 server
+(`rclone serve s3`), and the registry checks that make publishing repeatable.

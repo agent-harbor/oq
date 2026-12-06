@@ -117,7 +117,10 @@ jobs:
         with:
           path: .result/ci-artifacts/
       - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
+      # The release workflow calls this workflow for its tag without secrets;
+      # release runs do not mirror logs.
       - name: Mirror full logs to configured artifact store
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         continue-on-error: true
         env:
           MCL_S3_ARTIFACTS_ENDPOINT: ${{ vars.MCL_S3_ARTIFACTS_ENDPOINT }}

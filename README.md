@@ -156,10 +156,17 @@ Nix users can build or run the same source revision:
 nix run github:agent-harbor/oq/dev -- query '.title' work.org
 ```
 
-The tag workflow produces native archives for Linux x64/arm64, macOS arm64, and
-Windows x64/arm64, with SHA-256 checksums and detached signatures. Release npm
-archives include compiled WASM and install without Rust. No JavaScript package
-needs a native `oq` executable at runtime.
+Each release provides native archives for Linux x64/arm64, macOS arm64, and
+Windows x64/arm64, with SHA-256 checksums and detached GPG signatures, on the
+GitHub release and at `https://downloads.agent-harbor.com/oq/v<version>/`
+(for example `oq/v0.1.0/oq-v0.1.0-linux-x64.tar.gz`). The newest release is
+also at `https://downloads.agent-harbor.com/oq/latest/` under versionless names
+such as `oq-latest-linux-x64.tar.gz`; `oq-latest-linux-x64.tar.gz.asc` is its
+signature. Platform names are `linux-x64`, `linux-arm64`, `darwin-arm64`,
+`win32-x64`, and `win32-arm64`. Release npm archives (`org-query` on npm)
+include compiled WASM and install without Rust. No JavaScript package needs a
+native `oq` executable at runtime. The crates are `org-query` and
+`org-query-cli` on crates.io.
 
 An immutable Git dependency instead fetches a source archive with prepared
 JavaScript/declarations and the Rust inputs. With lifecycle scripts enabled,
