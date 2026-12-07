@@ -197,4 +197,40 @@ repository. Consumers can pin its Git revision directly; no sibling checkout or
 workspace-relative dependency is needed. See the [contract](docs/contract.md) for schema examples and supported
 edit boundaries, and [AGENTS.md](AGENTS.md) for local verification commands.
 
+## Verifying downloads
+
+Release archives and their checksum files are signed with the Agent Harbor
+release key, published at
+<https://downloads.agent-harbor.com/agent-harbor-release-signing-key.asc>, on
+each GitHub release, and in this repository as
+[`keys/agent-harbor-release-signing-key.asc`](keys/agent-harbor-release-signing-key.asc).
+Its fingerprint, as `gpg --fingerprint` prints it, is:
+
+```text
+A536 9D35 8049 F91F 1600  4FC3 C50B A8F7 84E3 AC24
+```
+
+Check that `gpg` shows that fingerprint before importing the key, then verify
+the archive and its checksum:
+
+```sh
+curl -fsSLO https://downloads.agent-harbor.com/agent-harbor-release-signing-key.asc
+gpg --show-keys --fingerprint agent-harbor-release-signing-key.asc
+gpg --import agent-harbor-release-signing-key.asc
+base=https://downloads.agent-harbor.com/oq/v0.1.0
+for f in oq-v0.1.0-linux-x64.tar.gz{,.asc,.sha256,.sha256.asc}; do
+  curl -fsSLO "$base/$f"
+done
+gpg --verify oq-v0.1.0-linux-x64.tar.gz.asc oq-v0.1.0-linux-x64.tar.gz
+gpg --verify oq-v0.1.0-linux-x64.tar.gz.sha256.asc oq-v0.1.0-linux-x64.tar.gz.sha256
+sha256sum -c oq-v0.1.0-linux-x64.tar.gz.sha256
+```
+
+A good signature reports `Good signature from "Agent Harbor Signing Key
+<security@agent-harbor.com>"` with the primary key fingerprint above. GnuPG
+also warns that the key is not certified with a trusted signature unless you
+certify it yourself; the fingerprint check is what establishes the key.
+
+## License
+
 Released under the [Apache License 2.0](LICENSE).

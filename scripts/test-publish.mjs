@@ -3,8 +3,23 @@
 // themselves upload to public registries and run only in the release job.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
-import { crates, crateUrl, npmPackage, npmUrl, published } from "./publish.mjs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, join, resolve } from "node:path";
+import {
+  crates,
+  crateUrl,
+  npmPackage,
+  npmUrl,
+  published,
+  releaseAssets,
+  releaseKey,
+} from "./publish.mjs";
 
 const manifest = (path) => readFileSync(path, "utf8");
 // Dependency order: the CLI requires the library from the registry.
@@ -21,6 +36,38 @@ assert.equal(
   npmUrl("org-query", "1.2.3"),
   "https://registry.npmjs.org/org-query/1.2.3",
 );
+
+// The GitHub release carries the committed release public key beside the
+// signed archives, under the name users fetch it by.
+assert.equal(releaseKey, resolve("keys/agent-harbor-release-signing-key.asc"));
+mkdirSync(".result", { recursive: true });
+const release = mkdtempSync(resolve(".result/publish-test-"));
+try {
+  const signed = ["oq-v1.2.3-linux-x64.tar.gz", "org-query-1.2.3.tgz"];
+  for (const archive of signed)
+    for (const suffix of ["", ".asc", ".sha256", ".sha256.asc"])
+      writeFileSync(join(release, `${archive}${suffix}`), "fixture\n");
+  const { artifacts, npm } = releaseAssets(release);
+  assert.equal(npm, join(release, "org-query-1.2.3.tgz"));
+  assert.deepEqual(
+    artifacts.map((f) => basename(f)).sort(),
+    [
+      "agent-harbor-release-signing-key.asc",
+      ...signed.flatMap((a) =>
+        ["", ".asc", ".sha256", ".sha256.asc"].map((s) => `${a}${s}`),
+      ),
+    ].sort(),
+  );
+  assert.ok(artifacts.includes(releaseKey));
+  // A key file among the release files would shadow the committed one.
+  writeFileSync(join(release, "agent-harbor-release-signing-key.asc"), "x\n");
+  assert.throws(() => releaseAssets(release), /must not hold/);
+  rmSync(join(release, "agent-harbor-release-signing-key.asc"));
+  rmSync(join(release, "org-query-1.2.3.tgz.sha256.asc"));
+  assert.throws(() => releaseAssets(release), /Missing signatures/);
+} finally {
+  rmSync(release, { recursive: true, force: true });
+}
 
 const flaky = new Map();
 const agents = [];
@@ -72,7 +119,9 @@ try {
   assert.equal(flaky.get("/api/v1/crates/flaky/1.0.0"), 3);
   await assert.rejects(published(`${base}/forbidden/1.0.0`), /HTTP 403/);
   assert.ok(agents.every((agent) => /^oq-release /.test(agent)));
-  console.log("Registry lookups for idempotent publishing passed");
+  console.log(
+    "Release assets with the release key and registry lookups for idempotent publishing passed",
+  );
 } finally {
   server.close();
 }

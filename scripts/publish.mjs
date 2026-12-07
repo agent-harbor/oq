@@ -7,7 +7,7 @@
  * steps instead of failing on the published ones.
  */
 import { readdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { checkReleaseRef, releaseVersion } from "./release-preflight.mjs";
@@ -15,6 +15,10 @@ import { checkReleaseRef, releaseVersion } from "./release-preflight.mjs";
 /** Crates in dependency order: the CLI depends on the library. */
 export const crates = ["org-query", "org-query-cli"];
 export const npmPackage = "org-query";
+/** The committed release public key, attached to every GitHub release. */
+export const releaseKey = fileURLToPath(
+  new URL("../keys/agent-harbor-release-signing-key.asc", import.meta.url),
+);
 const userAgent = "oq-release (https://github.com/agent-harbor/oq)";
 
 /**
@@ -53,15 +57,11 @@ function run(command, args, options = {}) {
   return result;
 }
 
-async function main() {
-  const version = releaseVersion();
-  checkReleaseRef(version);
-  const tag = `v${version}`;
-  for (const name of ["CARGO_REGISTRY_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN"]) {
-    if (!process.env[name])
-      throw new Error(`Missing publishing credential ${name}`);
-  }
-  const directory = ".result/release";
+/**
+ * The GitHub release assets: every signed archive in `directory` with its
+ * checksum and signatures, and the release public key that verifies them.
+ */
+export function releaseAssets(directory) {
   const artifacts = readdirSync(directory)
     .filter((f) => /\.(tar\.gz|tgz|sha256|asc)$/.test(f))
     .map((f) => join(directory, f));
@@ -75,6 +75,20 @@ async function main() {
     )
       throw new Error(`Missing signatures for ${artifact}`);
   }
+  if (artifacts.some((f) => basename(f) === basename(releaseKey)))
+    throw new Error(`${directory} must not hold ${basename(releaseKey)}`);
+  return { artifacts: [...artifacts, releaseKey], npm: npm[0] };
+}
+
+async function main() {
+  const version = releaseVersion();
+  checkReleaseRef(version);
+  const tag = `v${version}`;
+  for (const name of ["CARGO_REGISTRY_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN"]) {
+    if (!process.env[name])
+      throw new Error(`Missing publishing credential ${name}`);
+  }
+  const { artifacts, npm } = releaseAssets(".result/release");
 
   // One multi-package publish uploads the missing crates in dependency order
   // and waits for each to reach the crates.io index before publishing the
@@ -102,11 +116,11 @@ async function main() {
 
   if (await published(npmUrl(npmPackage, version)))
     console.log(`npm already has ${npmPackage} ${version}; skipping`);
-  else run("npm", ["publish", "--access", "public", npm[0]]);
+  else run("npm", ["publish", "--access", "public", npm]);
 
   writeFileSync(
     ".result/release-notes.txt",
-    `oq ${version}\n\nNative Org document tools and the shared Rust/WebAssembly package. SHA-256 checksums and detached signatures accompany the archives, which are also available from https://downloads.agent-harbor.com/oq/${tag}/.\n`,
+    `oq ${version}\n\nNative Org document tools and the shared Rust/WebAssembly package. SHA-256 checksums and detached signatures accompany the archives, which are also available from https://downloads.agent-harbor.com/oq/${tag}/. The signatures verify with the Agent Harbor release key, attached as agent-harbor-release-signing-key.asc and published at https://downloads.agent-harbor.com/agent-harbor-release-signing-key.asc.\n`,
   );
   const view = spawnSync("gh", ["release", "view", tag, "--json", "tagName"], {
     encoding: "utf8",

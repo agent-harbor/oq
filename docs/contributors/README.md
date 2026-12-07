@@ -104,31 +104,36 @@ The `publish` job is the only job that reads secrets. It runs in the `release`
 GitHub Environment; if that environment limits deployments to selected refs, it
 must allow `v*` tags. The environment provides:
 
-| Secret                  | Used for                                                                  |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `GPG_SIGNING_KEY`       | base64 of the armored or binary secret-key export that signs the release  |
-| `GPG_KEY_ID`            | that key's full fingerprint; signing fails unless the imported key has it |
-| `GPG_PASSPHRASE`        | the key's passphrase (empty for an unprotected key)                       |
-| `CLOUDFLARE_ACCOUNT_ID` | the R2 endpoint `https://<account>.r2.cloudflarestorage.com`              |
-| `R2_ACCESS_KEY_ID`      | R2 S3 credentials with read/write access to `downloads-agent-harbor`      |
-| `R2_SECRET_ACCESS_KEY`  | (as above)                                                                |
-| `CARGO_REGISTRY_TOKEN`  | publishing `org-query` and `org-query-cli` to crates.io                   |
-| `NPM_TOKEN`             | publishing `org-query` to npm                                             |
+| Secret                  | Used for                                                                 |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `GPG_SIGNING_KEY`       | base64 of the armored or binary secret-key export that signs the release |
+| `GPG_KEY_ID`            | that key's full fingerprint; it must be the committed release key's      |
+| `GPG_PASSPHRASE`        | the key's passphrase (empty for an unprotected key)                      |
+| `CLOUDFLARE_ACCOUNT_ID` | the R2 endpoint `https://<account>.r2.cloudflarestorage.com`             |
+| `R2_ACCESS_KEY_ID`      | R2 S3 credentials with read/write access to `downloads-agent-harbor`     |
+| `R2_SECRET_ACCESS_KEY`  | (as above)                                                               |
+| `CARGO_REGISTRY_TOKEN`  | publishing `org-query` and `org-query-cli` to crates.io                  |
+| `NPM_TOKEN`             | publishing `org-query` to npm                                            |
 
 Each secret reaches only the step that uses it. In order, the job:
 
 - checks the tag (`scripts/release-preflight.mjs`);
-- signs (`just release-sign`): imports the key into a private temporary GnuPG
-  home, writes each archive's `.sha256`, and writes detached armored
-  signatures `.asc` of the archive and of its checksum file, verifying each.
-  The home is removed afterwards, and an `if: always()` step removes it even
-  when signing is interrupted;
-- uploads to `oq/v<version>/` (`just release-upload versioned`);
+- signs (`just release-sign`): refuses unless `GPG_KEY_ID` is the fingerprint
+  of the public key committed at `keys/agent-harbor-release-signing-key.asc`,
+  imports the secret key into a private temporary GnuPG home, writes each
+  archive's `.sha256`, and writes detached armored signatures `.asc` of the
+  archive and of its checksum file. Each signature must verify in a second
+  temporary home that holds only the committed public key, as a user's would.
+  Both homes are removed afterwards, and an `if: always()` step removes them
+  even when signing is interrupted;
+- uploads the committed public key to
+  `agent-harbor-release-signing-key.asc` and `oq/agent-harbor-release-signing-key.asc`,
+  then the release to `oq/v<version>/` (`just release-upload versioned`);
 - publishes (`scripts/publish.mjs`): the crates `org-query` then
   `org-query-cli` in one `cargo publish`, which waits for the library to reach
   the crates.io index before publishing the CLI, then the npm package
   `org-query`, then the GitHub release with all archives, checksums, and
-  signatures;
+  signatures, and the release public key;
 - points `oq/latest/` at the release (`just release-upload latest`).
 
 Every step can run again after a partial release. Publishing asks crates.io
@@ -142,6 +147,12 @@ version.
 Downloads are served from the R2 bucket `downloads-agent-harbor` at
 `https://downloads.agent-harbor.com`, with rclone from the development shell:
 
+- `agent-harbor-release-signing-key.asc` (at the bucket root) and
+  `oq/agent-harbor-release-signing-key.asc` hold the committed release public
+  key, served with `Cache-Control: no-cache`. An upload never replaces a key
+  object with different bytes; it fails instead. Changing the release key is
+  a deliberate act: commit the new public key, update the `release`
+  environment's `GPG_*` secrets, and replace both objects by hand.
 - `oq/v<version>/` holds every archive under its released name, such as
   `oq-v0.1.0-linux-x64.tar.gz` or `org-query-0.1.0.tgz`, each with `.asc`,
   `.sha256`, and `.sha256.asc`. These objects are cached as immutable. An
@@ -159,5 +170,6 @@ oq-latest-linux-x64.tar.gz` verifies the alias. The `.sha256` file is the
 
 Both upload stages download every object again and compare it byte for byte
 with the local file. `just test-release` tests signing with a real disposable
-GnuPG key, uploads with real rclone against a local S3 server
+GnuPG key (through a copy of the signing script beside that key's public half;
+the committed script refuses it), uploads with real rclone against a local S3 server
 (`rclone serve s3`), and the registry checks that make publishing repeatable.

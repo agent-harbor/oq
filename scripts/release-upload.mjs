@@ -4,7 +4,13 @@
  *   node scripts/release-upload.mjs versioned [directory]
  *   node scripts/release-upload.mjs latest [directory]
  *
- * `versioned` writes every archive with its `.asc`, `.sha256`, and
+ * `versioned` first publishes the release public key committed at
+ * keys/agent-harbor-release-signing-key.asc as
+ * `agent-harbor-release-signing-key.asc` at the bucket root and under `oq/`.
+ * An existing key object must already be byte-identical: replacing the
+ * release key is a deliberate act, done by hand, never by a release.
+ *
+ * It then writes every archive with its `.asc`, `.sha256`, and
  * `.sha256.asc` to `oq/v<version>/` under its released name. An existing
  * archive or checksum must already be byte-identical (a published version is
  * never replaced); signatures are refreshed, since any valid signature by the
@@ -34,12 +40,19 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { releaseVersion } from "./release-preflight.mjs";
 
 const bucket = "downloads-agent-harbor";
 const domain = "https://downloads.agent-harbor.com";
+const keyName = "agent-harbor-release-signing-key.asc";
+const releaseKey = fileURLToPath(
+  new URL(`../keys/${keyName}`, import.meta.url),
+);
+/** Bucket directories that serve the release key, as `<dir>/<keyName>`. */
+const keyHomes = ["", "oq"];
 const stage = process.argv[2];
 if (stage !== "versioned" && stage !== "latest")
   throw new Error("usage: release-upload.mjs versioned|latest [directory]");
@@ -66,6 +79,14 @@ if (
   !archives.some((f) => f.endsWith(".tgz"))
 )
   throw new Error("Native and npm release archives are required");
+const publicKey = readFileSync(releaseKey);
+if (
+  !publicKey
+    .toString("latin1")
+    .startsWith("-----BEGIN PGP PUBLIC KEY BLOCK-----") ||
+  publicKey.includes("PRIVATE KEY BLOCK")
+)
+  throw new Error(`${releaseKey} must be an armored public key alone`);
 for (const archive of archives) {
   if (!versionToken.test(archive))
     throw new Error(`${archive} does not carry version ${version}`);
@@ -98,15 +119,54 @@ Object.assign(env, {
   RCLONE_CONFIG_OQRELEASE_ACL: "private",
   RCLONE_CONFIG_OQRELEASE_NO_CHECK_BUCKET: "true",
 });
-function rclone(args, capture = false) {
+function rclone(args, capture = false, encoding = "utf8") {
   const result = spawnSync("rclone", args, {
     env,
-    encoding: "utf8",
+    encoding,
     stdio: ["ignore", capture ? "pipe" : "inherit", "inherit"],
   });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`rclone ${args[0]} failed`);
   return result.stdout;
+}
+function directoryOf(home) {
+  return `oqrelease:${bucket}${home ? `/${home}` : ""}`;
+}
+/**
+ * Publish the release key to every key home, refusing to replace an existing
+ * object with different bytes, then download it again and compare.
+ */
+function uploadKey(staged) {
+  mkdirSync(staged);
+  copyFileSync(releaseKey, join(staged, keyName));
+  const only = ["--max-depth", "1", "--include", `/${keyName}`];
+  for (const home of keyHomes) {
+    const target = directoryOf(home);
+    const url = `${domain}/${home ? `${home}/` : ""}${keyName}`;
+    if (rclone(["lsf", "--files-only", ...only, target], true).trim()) {
+      const existing = rclone(["cat", ...only, target], true, "buffer");
+      if (!existing.equals(publicKey))
+        throw new Error(
+          `${url} holds a different key than ${releaseKey}; replacing the release key is a deliberate act: replace that object by hand first`,
+        );
+    }
+  }
+  for (const home of keyHomes) {
+    const target = directoryOf(home);
+    rclone([
+      "copy",
+      "--checksum",
+      "--immutable",
+      "--header-upload",
+      revalidate,
+      "--header-upload",
+      "Content-Type: application/pgp-keys",
+      staged,
+      target,
+    ]);
+    rclone(["check", "--one-way", "--download", ...only, staged, target]);
+    console.log(`${domain}/${home ? `${home}/` : ""}${keyName}`);
+  }
 }
 function remote(prefix) {
   return `oqrelease:${bucket}/oq/${prefix}`;
@@ -126,6 +186,7 @@ try {
   const staged = join(temporary, stage);
   mkdirSync(staged);
   if (stage === "versioned") {
+    uploadKey(join(temporary, "key"));
     for (const archive of archives)
       for (const suffix of ["", ".asc", ".sha256", ".sha256.asc"])
         copyFileSync(

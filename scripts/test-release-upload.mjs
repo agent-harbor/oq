@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -41,6 +42,20 @@ const aliases = [
   "org-query-latest.tgz",
 ].sort();
 const suffixes = ["", ".asc", ".sha256", ".sha256.asc"];
+// The disposable key signs through a byte-identical copy of the signing
+// script whose keys/ holds the disposable public key (the committed script
+// signs only with the committed key). The upload script is the committed one
+// and publishes the committed public key.
+const keyName = "agent-harbor-release-signing-key.asc";
+const committedKey = readFileSync(join("keys", keyName));
+const tree = join(temporary, "tree");
+for (const path of ["scripts", "keys"])
+  mkdirSync(join(tree, path), { recursive: true });
+copyFileSync(
+  "scripts/release-sign.mjs",
+  join(tree, "scripts/release-sign.mjs"),
+);
+const keyObjects = [join(bucket, keyName), join(bucket, "oq", keyName)];
 
 function gpg(args, expected = 0) {
   const result = spawnSync("gpg", ["--homedir", home, "--batch", ...args], {
@@ -74,7 +89,7 @@ function node(script, args, env) {
 }
 let key, fingerprint;
 function sign() {
-  const result = node("scripts/release-sign.mjs", [artifacts], {
+  const result = node(join(tree, "scripts/release-sign.mjs"), [artifacts], {
     GPG_SIGNING_KEY: key,
     GPG_KEY_ID: fingerprint,
     GPG_PASSPHRASE: "",
@@ -132,7 +147,12 @@ function assertSame(left, right) {
     `${left} != ${right}`,
   );
 }
+function assertKeys() {
+  for (const object of keyObjects)
+    assert.ok(readFileSync(object).equals(committedKey), `${object} != key`);
+}
 function assertVersioned() {
+  assertKeys();
   assert.deepEqual(
     readdirSync(versioned).sort(),
     archives.flatMap((a) => suffixes.map((s) => `${a}${s}`)).sort(),
@@ -190,6 +210,10 @@ try {
   key = Buffer.from(
     gpg(["--armor", "--export-secret-keys", fingerprint]),
   ).toString("base64");
+  writeFileSync(
+    join(tree, "keys", keyName),
+    gpg(["--armor", "--export", fingerprint]),
+  );
   for (const archive of archives)
     writeFileSync(join(artifacts, archive), `fixture ${archive} 雪\n`);
   sign();
@@ -201,14 +225,37 @@ try {
     [{ R2_ENDPOINT: "" }, /requires CLOUDFLARE_ACCOUNT_ID/],
     [
       { R2_SECRET_ACCESS_KEY: randomBytes(20).toString("hex") },
-      /rclone copy failed/,
+      /rclone lsf failed/,
     ],
   ]) {
     const rejected = upload("versioned", env);
     assert.notEqual(rejected.status, 0);
     assert.match(rejected.stderr, message);
   }
+  // A committed key file with secret material is never published.
+  const leaky = join(temporary, "leaky");
+  for (const path of ["scripts", "keys"])
+    mkdirSync(join(leaky, path), { recursive: true });
+  for (const script of ["release-upload.mjs", "release-preflight.mjs"])
+    copyFileSync(join("scripts", script), join(leaky, "scripts", script));
+  writeFileSync(
+    join(leaky, "keys", keyName),
+    `${committedKey}${Buffer.from(key, "base64")}`,
+  );
+  const leaked = node(
+    join(leaky, "scripts/release-upload.mjs"),
+    ["versioned", artifacts],
+    {
+      R2_ACCESS_KEY_ID: accessKey,
+      R2_SECRET_ACCESS_KEY: secretKey,
+      CLOUDFLARE_ACCOUNT_ID: "",
+      R2_ENDPOINT: endpoint,
+    },
+  );
+  assert.notEqual(leaked.status, 0);
+  assert.match(leaked.stderr, /must be an armored public key alone/);
   assert.ok(!existsSync(versioned), "rejected uploads write nothing");
+  assert.ok(!keyObjects.some(existsSync), "rejected uploads write no key");
 
   for (let run = 0; run < 2; run++) {
     // A rerun is idempotent: identical objects are accepted as they are.
@@ -221,6 +268,11 @@ try {
       ),
     );
     assertVersioned();
+    for (const url of [
+      `https://downloads.agent-harbor.com/${keyName}`,
+      `https://downloads.agent-harbor.com/oq/${keyName}`,
+    ])
+      assert.ok(first.stdout.split("\n").includes(url), url);
     const second = upload("latest");
     assert.equal(second.status, 0, second.stderr);
     assert.match(
@@ -265,6 +317,28 @@ try {
   sign();
   assert.equal(upload("versioned").status, 0);
 
+  // A different key at either key URL is refused before anything uploads,
+  // and stays as it was: replacing the release key is done by hand.
+  for (const object of keyObjects) {
+    await stop();
+    writeFileSync(object, "a different public key\n");
+    rmSync(versioned, { recursive: true });
+    await start();
+    const replaced = upload("versioned");
+    assert.notEqual(replaced.status, 0);
+    assert.match(
+      replaced.stderr,
+      /agent-harbor-release-signing-key\.asc holds a different key than .*keys\/agent-harbor-release-signing-key\.asc/,
+    );
+    assert.equal(readFileSync(object, "utf8"), "a different public key\n");
+    assert.ok(!existsSync(versioned), "a refused key uploads no archives");
+    await stop();
+    writeFileSync(object, committedKey);
+    await start();
+    assert.equal(upload("versioned").status, 0);
+    assertVersioned();
+  }
+
   // Incomplete or inconsistent inputs are rejected before any upload.
   rmSync(join(artifacts, `${npm}.sha256.asc`));
   const unsigned = upload("versioned");
@@ -299,7 +373,7 @@ try {
   await stop();
   assert.deepEqual(stagingDirectories(), staging, "staging is removed");
   console.log(
-    "Real S3 uploads, byte verification, latest aliases, idempotent reruns, immutability, downgrade guard, and credential checks passed",
+    "Real S3 uploads, release key publication and replacement refusal, byte verification, latest aliases, idempotent reruns, immutability, downgrade guard, and credential checks passed",
   );
 } finally {
   if (server && server.exitCode === null && server.signalCode === null)
