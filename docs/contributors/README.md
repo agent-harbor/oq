@@ -80,14 +80,27 @@ runs the same checks with two explicitly provided toolchains for acceptance;
 the mandatory suite requires only the pinned compiler. These tests also check LF
 checkout rules, strict layouts, phase order, rebuilds, and failure cleanup.
 
-CI tests Linux x64/arm64, macOS arm64, and Windows x64/arm64 on self-hosted runners.
+CI tests Linux x64/arm64, macOS arm64, and Windows x64/arm64 on GitHub-hosted
+runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `windows-2025`,
+`windows-11-arm`); the release archives use the same legs and every other job
+runs on `ubuntu-24.04`. Nix jobs install Nix with `cachix/install-nix-action`
+and substitute only from `cache.nixos.org`, so no job needs cache credentials.
+Every third-party action is pinned to a full commit SHA with its version in a
+comment.
 Native archive builds select musl on Linux and static CRT on MSVC, following the
 [Rust linkage contract](https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes).
 The extracted-artifact test checks ELF interpreter absence on Linux and PE import
 tables for dynamic CRT dependencies on Windows, then executes the archived CLI.
 Nix packages are built on the three Nix-capable legs. Every job preserves logs;
-the CI archive job mirrors them to the configured S3-compatible artifact store,
-except in release runs, which call CI without secrets.
+the CI archive job mirrors them to the configured S3-compatible artifact store
+for pushes and manual runs. It is the only CI job that reads secrets, so it does
+not run for pull requests, whose code may come from forks, or in release runs,
+which call CI without secrets. CI never uses `pull_request_target`, both
+workflows default to `contents: read`, and no checkout persists the job token.
+`just test-workflow-triggers` checks these properties: GitHub-hosted runners per
+leg, SHA-pinned actions, no `pull_request_target`, unpersisted checkout
+credentials, and secrets only in the `release`-environment `publish` job and the
+CI archive job.
 Repository onboarding supplies `MCL_S3_ARTIFACTS_*` variables/secrets. The mirror
 is advisory and reports absent configuration; test prerequisites always fail if
 missing. Do not create tags or publish packages as part of ordinary feature work.
@@ -100,9 +113,13 @@ the workspace version (`v0.1.0` for version `0.1.0`) and be reachable from
 archives on every platform leg, build the npm archive (`just release-package`),
 and build both crates from their packaged sources (`just release-crates`).
 
-The `publish` job is the only job that reads secrets. It runs in the `release`
-GitHub Environment; if that environment limits deployments to selected refs, it
-must allow `v*` tags. The environment provides:
+The `publish` job is the only release job that reads secrets. It runs on
+`ubuntu-24.04` in the `release` GitHub Environment and takes GnuPG, rclone,
+Node, Cargo, and `gh` from `nix develop`. `cachix/install-nix-action` always
+writes the job token, which here can write repository contents, into
+`/etc/nix/nix.conf`; the job fetches the development shell with it and then
+deletes it before any step reads a secret. If the environment limits
+deployments to selected refs, it must allow `v*` tags. The environment provides:
 
 | Secret                  | Used for                                                                 |
 | ----------------------- | ------------------------------------------------------------------------ |

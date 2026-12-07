@@ -15,46 +15,46 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            labels: '["self-hosted","linux","x64"]'
+            runner: ubuntu-24.04
             target: x86_64-unknown-linux-musl
           - name: linux-arm64
-            labels: '["self-hosted","linux","arm64"]'
+            runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
           - name: macos-arm64
-            labels: '["self-hosted","macos","arm64"]'
+            runner: macos-15
             target: aarch64-apple-darwin
           - name: windows-x64
-            labels: '["self-hosted","windows","x64"]'
+            runner: windows-2025
             target: x86_64-pc-windows-msvc
           - name: windows-arm64
-            labels: '["self-hosted","windows","arm64"]'
+            runner: windows-11-arm
             target: aarch64-pc-windows-msvc
-    runs-on: ${{ fromJSON(matrix.labels) }}
-    timeout-minutes: 30
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .node-version
           package-manager-cache: false
       - run: node scripts/toolchain-config.mjs
         id: toolchain
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           targets: ${{ matrix.target }}
-      - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2
+      - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2 # v2.90.0
         with:
           tool: just@1.51.0
       - run: just dist
       # Publish-job inputs: kept for GitHub's 30-day re-run window, so that
       # re-running a failed publish job reuses these exact archives.
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release-native-${{ matrix.name }}
           path: .result/dist/*.tar.gz*
@@ -62,7 +62,7 @@ jobs:
       # Release logs are the build evidence for a published version; 90 days,
       # the longest a public repository can keep them, covers investigating
       # reports against a release well after it ships.
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: release-logs-${{ matrix.name }}
@@ -74,21 +74,28 @@ jobs:
   # secrets, so the publish job runs no third-party build code.
   packages:
     needs: verify
-    runs-on: [self-hosted, linux, x64]
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
+      # cache.nixos.org is the only substituter and a flake's nixConfig is
+      # never accepted, so Nix needs no cache credentials on any run.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            substituters = https://cache.nixos.org/
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+            accept-flake-config = false
       - run: nix develop --command just release-package
       - run: nix develop --command just release-crates
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release-npm
           path: .result/release/*.tgz
           retention-days: 30
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: release-logs-packages
@@ -99,28 +106,45 @@ jobs:
   # is passed only to the step that uses it.
   publish:
     needs: [archives, packages]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
     environment: release
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: metacraft-labs/metacraft-github-actions/assert-workflow-triggers@78e370308303988eaec3cdae42ebf7b48021e550
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+      - uses: metacraft-labs/metacraft-github-actions/assert-workflow-triggers@78e370308303988eaec3cdae42ebf7b48021e550 # untagged; the flake input workflow-guard-source
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: release-native-*
           path: .result/release/
           merge-multiple: true
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: release-npm
           path: .result/release/
-      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      # cache.nixos.org is the only substituter and a flake's nixConfig is
+      # never accepted, so Nix needs no cache credentials on any run.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            substituters = https://cache.nixos.org/
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+            accept-flake-config = false
+      # install-nix-action writes this job's token, which can write repository
+      # contents, into /etc/nix/nix.conf as a GitHub access token whatever its
+      # inputs say. Fetch the development shell with it, since unauthenticated
+      # GitHub fetches from shared runner addresses are rate limited, then
+      # remove it before any step that reads a secret.
+      - name: Fetch the development shell, then drop the token from nix.conf
+        run: |
+          nix develop --command true
+          sudo sed -i '/^access-tokens *=/d' /etc/nix/nix.conf
+          if grep -q access-tokens /etc/nix/nix.conf; then exit 1; fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .node-version
           package-manager-cache: false
@@ -161,7 +185,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: publish-logs

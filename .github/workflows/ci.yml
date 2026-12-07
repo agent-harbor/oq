@@ -18,43 +18,45 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            labels: '["self-hosted","linux","x64"]'
+            runner: ubuntu-24.04
             target: x86_64-unknown-linux-musl
           - name: linux-arm64
-            labels: '["self-hosted","linux","arm64"]'
+            runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
           - name: macos-arm64
-            labels: '["self-hosted","macos","arm64"]'
+            runner: macos-15
             target: aarch64-apple-darwin
           - name: windows-x64
-            labels: '["self-hosted","windows","x64"]'
+            runner: windows-2025
             target: x86_64-pc-windows-msvc
           - name: windows-arm64
-            labels: '["self-hosted","windows","arm64"]'
+            runner: windows-11-arm
             target: aarch64-pc-windows-msvc
-    runs-on: ${{ fromJSON(matrix.labels) }}
-    timeout-minutes: 30
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .node-version
           cache: npm
       - run: node scripts/toolchain-config.mjs
         id: toolchain
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           components: rustfmt,clippy
           targets: wasm32-unknown-unknown,${{ matrix.target }}
-      - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2
+      - uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2 # v2.90.0
         with:
           tool: just@1.51.0
       - run: just test
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: test-${{ matrix.name }}
@@ -62,20 +64,28 @@ jobs:
           include-hidden-files: true
           retention-days: 1
   lint:
-    runs-on: [self-hosted, linux, x64]
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
-      - uses: metacraft-labs/metacraft-github-actions/assert-workflow-triggers@78e370308303988eaec3cdae42ebf7b48021e550
-      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
+          persist-credentials: false
+      - uses: metacraft-labs/metacraft-github-actions/assert-workflow-triggers@78e370308303988eaec3cdae42ebf7b48021e550 # untagged; the flake input workflow-guard-source
+      # cache.nixos.org is the only substituter and a flake's nixConfig is
+      # never accepted, so Nix needs no cache credentials on any run.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            substituters = https://cache.nixos.org/
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+            accept-flake-config = false
       - run: nix develop --command npm ci --ignore-scripts
       - run: nix develop --command just lint
       - run: nix develop --command just test-workflow-triggers
       - run: nix develop --command just test-release
       - run: nix develop --command just test-halt-mutation
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: lint
@@ -88,39 +98,58 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            labels: '["self-hosted","linux","x64"]'
+            runner: ubuntu-24.04
           - name: linux-arm64
-            labels: '["self-hosted","linux","arm64"]'
+            runner: ubuntu-24.04-arm
           - name: macos-arm64
-            labels: '["self-hosted","macos","arm64"]'
-    runs-on: ${{ fromJSON(matrix.labels) }}
-    timeout-minutes: 30
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      # cache.nixos.org is the only substituter and a flake's nixConfig is
+      # never accepted, so Nix needs no cache credentials on any run.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            substituters = https://cache.nixos.org/
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+            accept-flake-config = false
       - run: nix develop --command node scripts/logged.mjs nix-build nix build --no-link -L .#default
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
           name: nix-build-${{ matrix.name }}
           path: .result/logs/
           include-hidden-files: true
           retention-days: 1
+  # The only CI job that reads secrets, so it never runs for pull requests
+  # (fork pull requests must not reach secrets) or tags (the release workflow
+  # calls this workflow without secrets). The mirror is advisory and reports
+  # missing configuration.
   archive:
     needs: [test, lint, nix-build]
-    if: always()
-    runs-on: [self-hosted, linux, x64]
+    if: ${{ always() && github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           path: .result/ci-artifacts/
-      - uses: metacraft-labs/devops-modules/.github/setup-nix@3af6ffd448504feced0db0a5001d328c9d3f099a
-      # The release workflow calls this workflow for its tag without secrets;
-      # release runs do not mirror logs.
+      # cache.nixos.org is the only substituter and a flake's nixConfig is
+      # never accepted, so Nix needs no cache credentials on any run.
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            substituters = https://cache.nixos.org/
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+            accept-flake-config = false
       - name: Mirror full logs to configured artifact store
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         continue-on-error: true
         env:
           MCL_S3_ARTIFACTS_ENDPOINT: ${{ vars.MCL_S3_ARTIFACTS_ENDPOINT }}
