@@ -1,0 +1,3132 @@
+[
+  ["validate shapes / inline.org", "{\"mode\":\"inline\",\"diagnostics\":[]}"],
+  ["validate shapes / wiki.org", "{\"mode\":\"wiki\",\"diagnostics\":[]}"],
+  ["validate shapes / split.org", "{\"mode\":\"split\",\"diagnostics\":[]}"],
+  [
+    "validate shapes / refinement.org",
+    "{\"mode\":\"refinement\",\"diagnostics\":[]}"
+  ],
+  ["validate shapes / rich.org", "{\"mode\":\"inline\",\"diagnostics\":[]}"],
+  [
+    "validate shapes / empty",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"}]}"
+  ],
+  [
+    "validate shapes / one heading",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate shapes / invalid state",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":1,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.state\",\"severity\":\"error\",\"line\":5,\"message\":\"Invalid state for A1: First\"}]}"
+  ],
+  [
+    "validate shapes / malformed drawer",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"drawer.closed\",\"severity\":\"error\",\"line\":2,\"message\":\"Malformed property drawer\"}]}"
+  ],
+  [
+    "validate shapes / journal valid",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate shapes / journal missing-refs",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate shapes / journal missing-project",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate shapes / journal missing-repositories",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate shapes / journal bloated-body",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate shapes / journal warning-body",
+    "{\"mode\":\"inline\",\"diagnostics\":[{\"rule_id\":\"title.required\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing #+TITLE\"},{\"rule_id\":\"title.suffix\",\"severity\":\"warning\",\"line\":null,\"message\":\"Title should end with Roadmap\"},{\"rule_id\":\"work.required\",\"severity\":\"error\",\"line\":null,\"message\":\"Missing required section: * Work\"},{\"rule_id\":\"sections.allowed\",\"severity\":\"error\",\"line\":null,\"message\":\"Unexpected section\"}]}"
+  ],
+  [
+    "validate journal / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":2,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":2,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":2,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":2,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":2,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":2,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":2,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":2,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.count\",\"severity\":\"error\",\"line\":1,\"message\":\"Expected one entry\"},{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":3,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":33,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":3,\"message\":\"Missing references\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":33,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.count\",\"severity\":\"error\",\"line\":1,\"message\":\"Expected one entry\"}]}"
+  ],
+  [
+    "validate journal / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":1,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":2,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":2,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.scope\",\"severity\":\"error\",\"line\":1,\"message\":\"Invalid scope\"},{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing references\"}]}"
+  ],
+  ["validate journal / journal valid", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate journal / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.refs\",\"severity\":\"error\",\"line\":1,\"message\":\"Missing references\"}]}"
+  ],
+  [
+    "validate journal / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.project\",\"severity\":\"error\",\"line\":1,\"message\":\"Project scope requires project\"}]}"
+  ],
+  [
+    "validate journal / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.repository\",\"severity\":\"error\",\"line\":1,\"message\":\"Repository scope requires repositories\"}]}"
+  ],
+  [
+    "validate journal / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.body\",\"severity\":\"error\",\"line\":1,\"message\":\"Body exceeds twelve lines\"},{\"rule_id\":\"entry.body.advisory\",\"severity\":\"warning\",\"line\":1,\"message\":\"Prefer six lines\"}]}"
+  ],
+  [
+    "validate journal / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"entry.body.advisory\",\"severity\":\"warning\",\"line\":1,\"message\":\"Prefer six lines\"}]}"
+  ],
+  ["validate no rules / inline.org", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / wiki.org", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / split.org", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / refinement.org", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / rich.org", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / empty", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / one heading", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate no rules / invalid state", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate no rules / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  ["validate no rules / journal valid", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate no rules / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate no rules / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate no rules / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate no rules / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate no rules / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate mode not boolean / inline.org",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / wiki.org",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / split.org",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / refinement.org",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / rich.org",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / empty",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / one heading",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / invalid state",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / malformed drawer",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / journal valid",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / journal missing-refs",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / journal missing-project",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / journal missing-repositories",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / journal bloated-body",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode not boolean / journal warning-body",
+    "error: invalid schema: predicate must emit one boolean: 1"
+  ],
+  [
+    "validate mode empty / inline.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / wiki.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / split.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / refinement.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / rich.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / empty",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / one heading",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / invalid state",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / malformed drawer",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / journal valid",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / journal missing-refs",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / journal missing-project",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / journal missing-repositories",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / journal bloated-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode empty / journal warning-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate mode never / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode never / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"oq.schema.mode\",\"severity\":\"error\",\"line\":1,\"message\":\"No schema document mode matches\"}]}"
+  ],
+  [
+    "validate mode error / inline.org",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / wiki.org",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / split.org",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / refinement.org",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / rich.org",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / empty",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / one heading",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / invalid state",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / malformed drawer",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / journal valid",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / journal missing-refs",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / journal missing-project",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / journal missing-repositories",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / journal bloated-body",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate mode error / journal warning-body",
+    "error: invalid expression: \"invalid regex: found open group without closing ')'\""
+  ],
+  [
+    "validate inactive rule / inline.org",
+    "{\"mode\":\"b\",\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate inactive rule / wiki.org",
+    "{\"mode\":\"b\",\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate inactive rule / split.org",
+    "{\"mode\":\"b\",\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate inactive rule / refinement.org",
+    "{\"mode\":\"b\",\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate inactive rule / rich.org",
+    "{\"mode\":\"b\",\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"m\"}]}"
+  ],
+  ["validate inactive rule / empty", "{\"mode\":\"a\",\"diagnostics\":[]}"],
+  [
+    "validate inactive rule / one heading",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / invalid state",
+    "{\"mode\":\"b\",\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate inactive rule / malformed drawer",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / journal valid",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / journal missing-refs",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / journal missing-project",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / journal missing-repositories",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / journal bloated-body",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate inactive rule / journal warning-body",
+    "{\"mode\":\"a\",\"diagnostics\":[]}"
+  ],
+  [
+    "validate assert empty / inline.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / wiki.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / split.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / refinement.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / rich.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / empty",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / one heading",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / invalid state",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / malformed drawer",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / journal valid",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / journal missing-refs",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / journal missing-project",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / journal missing-repositories",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / journal bloated-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert empty / journal warning-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / inline.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / wiki.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / split.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / refinement.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / rich.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / empty",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / one heading",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / invalid state",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / malformed drawer",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / journal valid",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / journal missing-refs",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / journal missing-project",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / journal missing-repositories",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / journal bloated-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert two / journal warning-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate assert string / inline.org",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / wiki.org",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / split.org",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / refinement.org",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / rich.org",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / empty",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / one heading",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / invalid state",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / malformed drawer",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / journal valid",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / journal missing-refs",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / journal missing-project",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / journal missing-repositories",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / journal bloated-body",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  [
+    "validate assert string / journal warning-body",
+    "error: invalid schema: rule r predicate must emit one boolean"
+  ],
+  ["validate assert error / inline.org", "error: invalid expression: \"boom\""],
+  ["validate assert error / wiki.org", "error: invalid expression: \"boom\""],
+  ["validate assert error / split.org", "error: invalid expression: \"boom\""],
+  [
+    "validate assert error / refinement.org",
+    "error: invalid expression: \"boom\""
+  ],
+  ["validate assert error / rich.org", "error: invalid expression: \"boom\""],
+  ["validate assert error / empty", "error: invalid expression: \"boom\""],
+  [
+    "validate assert error / one heading",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / invalid state",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / malformed drawer",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / journal valid",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / journal missing-refs",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / journal missing-project",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / journal missing-repositories",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / journal bloated-body",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert error / journal warning-body",
+    "error: invalid expression: \"boom\""
+  ],
+  [
+    "validate assert object error / inline.org",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / wiki.org",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / split.org",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / refinement.org",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / rich.org",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / empty",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / one heading",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / invalid state",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / malformed drawer",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / journal valid",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / journal missing-refs",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / journal missing-project",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / journal missing-repositories",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / journal bloated-body",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert object error / journal warning-body",
+    "error: invalid expression: {\"a\":1}"
+  ],
+  [
+    "validate assert halt / inline.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / wiki.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / split.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / refinement.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / rich.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / empty",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / one heading",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / invalid state",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / malformed drawer",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / journal valid",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / journal missing-refs",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / journal missing-project",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / journal missing-repositories",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / journal bloated-body",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert halt / journal warning-body",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "validate assert bad pattern / inline.org",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / wiki.org",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / split.org",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / refinement.org",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / rich.org",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / empty",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / one heading",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / invalid state",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / malformed drawer",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / journal valid",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / journal missing-refs",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / journal missing-project",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / journal missing-repositories",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / journal bloated-body",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate assert bad pattern / journal warning-body",
+    "error: invalid expression: \"invalid regex: found unclosed character class\""
+  ],
+  [
+    "validate line string / inline.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / wiki.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / split.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / refinement.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / rich.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / empty",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / one heading",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / invalid state",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / malformed drawer",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / journal valid",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / journal missing-refs",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / journal missing-project",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / journal missing-repositories",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / journal bloated-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line string / journal warning-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / inline.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / wiki.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / split.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / refinement.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / rich.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / empty",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / one heading",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / invalid state",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / malformed drawer",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / journal valid",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / journal missing-refs",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / journal missing-project",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / journal missing-repositories",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / journal bloated-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line zero / journal warning-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / inline.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / wiki.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / split.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / refinement.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / rich.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / empty",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / one heading",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / invalid state",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / malformed drawer",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / journal valid",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / journal missing-refs",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / journal missing-project",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / journal missing-repositories",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / journal bloated-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line negative / journal warning-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / inline.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / wiki.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / split.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / refinement.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / rich.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / empty",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / one heading",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / invalid state",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / malformed drawer",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / journal valid",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / journal missing-refs",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / journal missing-project",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / journal missing-repositories",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / journal bloated-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line float / journal warning-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / inline.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / wiki.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / split.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / refinement.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / rich.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / empty",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / one heading",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / invalid state",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / malformed drawer",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / journal valid",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / journal missing-refs",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / journal missing-project",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / journal missing-repositories",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / journal bloated-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line integral float / journal warning-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / inline.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / wiki.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / split.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / refinement.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / rich.org",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / empty",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / one heading",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / invalid state",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / malformed drawer",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / journal valid",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / journal missing-refs",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / journal missing-project",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / journal missing-repositories",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / journal bloated-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line big / journal warning-body",
+    "error: invalid schema: rule r line must be a positive integer or null"
+  ],
+  [
+    "validate line two / inline.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / wiki.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / split.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / refinement.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / rich.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / empty",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / one heading",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / invalid state",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / malformed drawer",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / journal valid",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / journal missing-refs",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / journal missing-project",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / journal missing-repositories",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / journal bloated-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate line two / journal warning-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message number / inline.org",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / wiki.org",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / split.org",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / refinement.org",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / rich.org",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / empty",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / one heading",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / invalid state",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / malformed drawer",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / journal valid",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / journal missing-refs",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / journal missing-project",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / journal missing-repositories",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / journal bloated-body",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message number / journal warning-body",
+    "error: invalid schema: rule r message_query must return a string"
+  ],
+  [
+    "validate message empty / inline.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / wiki.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / split.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / refinement.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / rich.org",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / empty",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / one heading",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / invalid state",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / malformed drawer",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / journal valid",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / journal missing-refs",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / journal missing-project",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / journal missing-repositories",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / journal bloated-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message empty / journal warning-body",
+    "error: invalid schema: expression must emit exactly one value"
+  ],
+  [
+    "validate message node json / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"{\\\"children\\\":[{\\\"children\\\":[{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":8,\\\"text\\\":\\\"- test_name: first_check\\\"},{\\\"line\\\":9,\\\"text\\\":\\\"  status: pending\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":133,\\\"items\\\":[{\\\"checkbox\\\":null,\\\"field_lines\\\":{\\\"status\\\":9,\\\"test_name\\\":8},\\\"fields\\\":{\\\"status\\\":\\\"pending\\\",\\\"test_name\\\":\\\"first_check\\\"},\\\"indent\\\":0,\\\"line\\\":8,\\\"text\\\":\\\"test_name: first_check\\\",\\\"text_plain\\\":\\\"test_name: first_check\\\\n  status: pending\\\"}],\\\"level\\\":3,\\\"line\\\":7,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":79,\\\"tables\\\":[],\\\"title\\\":\\\"Checks\\\",\\\"title_plain\\\":\\\"Checks\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":4,\\\"drawer_stray_lines\\\":[],\\\"end\\\":133,\\\"items\\\":[],\\\"level\\\":2,\\\"line\\\":3,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"state\\\":\\\"active\\\"},\\\"property_lines\\\":{\\\"state\\\":5},\\\"property_order\\\":[\\\"state\\\"],\\\"start\\\":32,\\\"tables\\\":[],\\\"title\\\":\\\"A1: First\\\",\\\"title_plain\\\":\\\"A1: First\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":133,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":2,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":25,\\\"tables\\\":[],\\\"title\\\":\\\"Work\\\",\\\"title_plain\\\":\\\"Work\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":3,\\\"text\\\":\\\"| Item | Page |\\\"},{\\\"line\\\":4,\\\"text\\\":\\\"|------+------|\\\"},{\\\"line\\\":5,\\\"text\\\":\\\"| A1   | [[file:a1.org][First]] |\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":99,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":2,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":25,\\\"tables\\\":[[{\\\"cells\\\":[\\\"Item\\\",\\\"Page\\\"],\\\"line\\\":3},{\\\"cells\\\":[\\\"A1\\\",\\\"[[file:a1.org][First]]\\\"],\\\"line\\\":5}]],\\\"title\\\":\\\"Index\\\",\\\"title_plain\\\":\\\"Index\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"{\\\"children\\\":[{\\\"children\\\":[{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":12,\\\"text\\\":\\\"- test_name: first_check\\\"},{\\\"line\\\":13,\\\"text\\\":\\\"  status: pending\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":187,\\\"items\\\":[{\\\"checkbox\\\":null,\\\"field_lines\\\":{\\\"status\\\":13,\\\"test_name\\\":12},\\\"fields\\\":{\\\"status\\\":\\\"pending\\\",\\\"test_name\\\":\\\"first_check\\\"},\\\"indent\\\":0,\\\"line\\\":12,\\\"text\\\":\\\"test_name: first_check\\\",\\\"text_plain\\\":\\\"test_name: first_check\\\\n  status: pending\\\"}],\\\"level\\\":3,\\\"line\\\":11,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":133,\\\"tables\\\":[],\\\"title\\\":\\\"Checks\\\",\\\"title_plain\\\":\\\"Checks\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":8,\\\"drawer_stray_lines\\\":[],\\\"end\\\":187,\\\"items\\\":[],\\\"level\\\":2,\\\"line\\\":7,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"state\\\":\\\"active\\\"},\\\"property_lines\\\":{\\\"state\\\":9},\\\"property_order\\\":[\\\"state\\\"],\\\"start\\\":86,\\\"tables\\\":[],\\\"title\\\":\\\"A1: First\\\",\\\"title_plain\\\":\\\"A1: First\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":3,\\\"drawer_stray_lines\\\":[],\\\"end\\\":187,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":2,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"item_id\\\":\\\"A1\\\",\\\"root\\\":\\\"[[file:index.org]]\\\"},\\\"property_lines\\\":{\\\"item_id\\\":4,\\\"root\\\":5},\\\"property_order\\\":[\\\"item_id\\\",\\\"root\\\"],\\\"start\\\":19,\\\"tables\\\":[],\\\"title\\\":\\\"Detail\\\",\\\"title_plain\\\":\\\"Detail\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"{\\\"children\\\":[{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":7,\\\"text\\\":\\\"- Accepted a narrower contract.\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":4,\\\"drawer_stray_lines\\\":[],\\\"end\\\":112,\\\"items\\\":[{\\\"checkbox\\\":null,\\\"field_lines\\\":{},\\\"fields\\\":{},\\\"indent\\\":0,\\\"line\\\":7,\\\"text\\\":\\\"Accepted a narrower contract.\\\",\\\"text_plain\\\":\\\"Accepted a narrower contract.\\\"}],\\\"level\\\":2,\\\"line\\\":3,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"state\\\":\\\"done\\\"},\\\"property_lines\\\":{\\\"state\\\":5},\\\"property_order\\\":[\\\"state\\\"],\\\"start\\\":37,\\\"tables\\\":[],\\\"title\\\":\\\"Round 1\\\",\\\"title_plain\\\":\\\"Round 1\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":112,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":2,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":25,\\\"tables\\\":[],\\\"title\\\":\\\"Revisions\\\",\\\"title_plain\\\":\\\"Revisions\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":3,\"message\":\"{\\\"children\\\":[{\\\"children\\\":[{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":12,\\\"text\\\":\\\"    - test_name: builds_without_network\\\"},{\\\"line\\\":13,\\\"text\\\":\\\"      file: tests/build.rs\\\"},{\\\"line\\\":14,\\\"text\\\":\\\"      description: checks the complete result\\\"},{\\\"line\\\":15,\\\"text\\\":\\\"        including the Unicode payload\\\"},{\\\"line\\\":16,\\\"text\\\":\\\"      status: pending\\\"},{\\\"line\\\":17,\\\"text\\\":\\\"    - [ ] ordinary task\\\"},{\\\"line\\\":18,\\\"text\\\":\\\"      - [X] nested task\\\"},{\\\"line\\\":19,\\\"text\\\":\\\"\\\"},{\\\"line\\\":20,\\\"text\\\":\\\"| Name | State |\\\"},{\\\"line\\\":21,\\\"text\\\":\\\"|------+-------|\\\"},{\\\"line\\\":22,\\\"text\\\":\\\"| α    | ready |\\\"},{\\\"line\\\":23,\\\"text\\\":\\\"\\\"},{\\\"line\\\":24,\\\"text\\\":\\\"#+begin_src org\\\"},{\\\"line\\\":25,\\\"text\\\":\\\",* Pretend heading\\\"},{\\\"line\\\":26,\\\"text\\\":\\\":PROPERTIES:\\\"},{\\\"line\\\":27,\\\"text\\\":\\\":fake: ignored\\\"},{\\\"line\\\":28,\\\"text\\\":\\\":END:\\\"},{\\\"line\\\":29,\\\"text\\\":\\\"- [ ] pretend task\\\"},{\\\"line\\\":30,\\\"text\\\":\\\"| fake | table |\\\"},{\\\"line\\\":31,\\\"text\\\":\\\",#+TITLE: Pretend title\\\"},{\\\"line\\\":32,\\\"text\\\":\\\"#+end_src\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":561,\\\"items\\\":[{\\\"checkbox\\\":null,\\\"field_lines\\\":{\\\"description\\\":14,\\\"file\\\":13,\\\"status\\\":16,\\\"test_name\\\":12},\\\"fields\\\":{\\\"description\\\":\\\"checks the complete result\\\\nincluding the Unicode payload\\\",\\\"file\\\":\\\"tests/build.rs\\\",\\\"status\\\":\\\"pending\\\",\\\"test_name\\\":\\\"builds_without_network\\\"},\\\"indent\\\":4,\\\"line\\\":12,\\\"text\\\":\\\"test_name: builds_without_network\\\",\\\"text_plain\\\":\\\"test_name: builds_without_network\\\\n      file: tests/build.rs\\\\n      description: checks the complete result\\\\n        including the Unicode payload\\\\n      status: pending\\\"},{\\\"checkbox\\\":\\\" \\\",\\\"field_lines\\\":{},\\\"fields\\\":{},\\\"indent\\\":4,\\\"line\\\":17,\\\"text\\\":\\\"ordinary task\\\",\\\"text_plain\\\":\\\"ordinary task\\\"},{\\\"checkbox\\\":\\\"X\\\",\\\"field_lines\\\":{},\\\"fields\\\":{},\\\"indent\\\":6,\\\"line\\\":18,\\\"text\\\":\\\"nested task\\\",\\\"text_plain\\\":\\\"nested task\\\"}],\\\"level\\\":3,\\\"line\\\":11,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":136,\\\"tables\\\":[[{\\\"cells\\\":[\\\"Name\\\",\\\"State\\\"],\\\"line\\\":20},{\\\"cells\\\":[\\\"α\\\",\\\"ready\\\"],\\\"line\\\":22}]],\\\"title\\\":\\\"Checks\\\",\\\"title_plain\\\":\\\"Checks\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":8,\\\"drawer_stray_lines\\\":[],\\\"end\\\":561,\\\"items\\\":[],\\\"level\\\":2,\\\"line\\\":7,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"state\\\":\\\"active\\\"},\\\"property_lines\\\":{\\\"state\\\":9},\\\"property_order\\\":[\\\"state\\\"],\\\"start\\\":77,\\\"tables\\\":[],\\\"title\\\":\\\"A1: Build\\\",\\\"title_plain\\\":\\\"A1: Build\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":4,\\\"drawer_stray_lines\\\":[],\\\"end\\\":561,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":3,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"owner\\\":\\\"Zoë\\\"},\\\"property_lines\\\":{\\\"owner\\\":5},\\\"property_order\\\":[\\\"owner\\\"],\\\"start\\\":32,\\\"tables\\\":[],\\\"title\\\":\\\"Work\\\",\\\"title_plain\\\":\\\"Work\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"null\"}]}"
+  ],
+  [
+    "validate message node json / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":4,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"A\\\",\\\"title_plain\\\":\\\"A\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"{\\\"children\\\":[{\\\"children\\\":[],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":4,\\\"drawer_stray_lines\\\":[],\\\"end\\\":69,\\\"items\\\":[],\\\"level\\\":2,\\\"line\\\":3,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"state\\\":\\\"broken\\\"},\\\"property_lines\\\":{\\\"state\\\":5},\\\"property_order\\\":[\\\"state\\\"],\\\"start\\\":22,\\\"tables\\\":[],\\\"title\\\":\\\"A1: First\\\",\\\"title_plain\\\":\\\"A1: First\\\"}],\\\"content\\\":[],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":null,\\\"drawer_stray_lines\\\":[],\\\"end\\\":69,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":2,\\\"paragraphs\\\":[],\\\"properties\\\":{},\\\"property_lines\\\":{},\\\"property_order\\\":[],\\\"start\\\":15,\\\"tables\\\":[],\\\"title\\\":\\\"Work\\\",\\\"title_plain\\\":\\\"Work\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[],\\\"drawer_closed\\\":false,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[{\\\"line\\\":4,\\\"text\\\":\\\"not a property\\\"}],\\\"end\\\":50,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[],\\\"properties\\\":{\\\"state\\\":\\\"active\\\"},\\\"property_lines\\\":{\\\"state\\\":3},\\\"property_order\\\":[\\\"state\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Work\\\",\\\"title_plain\\\":\\\"Work\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":6,\\\"text\\\":\\\"A short body.\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[],\\\"end\\\":78,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[{\\\"end\\\":78,\\\"line\\\":6,\\\"plain\\\":\\\"A short body.\\\\n\\\",\\\"start\\\":64,\\\"text\\\":\\\"A short body.\\\\n\\\"}],\\\"properties\\\":{\\\"refs\\\":\\\"repo/path#entry\\\",\\\"scope\\\":\\\"global\\\"},\\\"property_lines\\\":{\\\"refs\\\":4,\\\"scope\\\":3},\\\"property_order\\\":[\\\"scope\\\",\\\"refs\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Note\\\",\\\"title_plain\\\":\\\"Note\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":5,\\\"text\\\":\\\"A short body.\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[],\\\"end\\\":55,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[{\\\"end\\\":55,\\\"line\\\":5,\\\"plain\\\":\\\"A short body.\\\\n\\\",\\\"start\\\":41,\\\"text\\\":\\\"A short body.\\\\n\\\"}],\\\"properties\\\":{\\\"scope\\\":\\\"global\\\"},\\\"property_lines\\\":{\\\"scope\\\":3},\\\"property_order\\\":[\\\"scope\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Note\\\",\\\"title_plain\\\":\\\"Note\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":6,\\\"text\\\":\\\"A short body.\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[],\\\"end\\\":79,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[{\\\"end\\\":79,\\\"line\\\":6,\\\"plain\\\":\\\"A short body.\\\\n\\\",\\\"start\\\":65,\\\"text\\\":\\\"A short body.\\\\n\\\"}],\\\"properties\\\":{\\\"refs\\\":\\\"repo/path#entry\\\",\\\"scope\\\":\\\"project\\\"},\\\"property_lines\\\":{\\\"refs\\\":4,\\\"scope\\\":3},\\\"property_order\\\":[\\\"scope\\\",\\\"refs\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Note\\\",\\\"title_plain\\\":\\\"Note\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":6,\\\"text\\\":\\\"A short body.\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[],\\\"end\\\":82,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[{\\\"end\\\":82,\\\"line\\\":6,\\\"plain\\\":\\\"A short body.\\\\n\\\",\\\"start\\\":68,\\\"text\\\":\\\"A short body.\\\\n\\\"}],\\\"properties\\\":{\\\"refs\\\":\\\"repo/path#entry\\\",\\\"scope\\\":\\\"repository\\\"},\\\"property_lines\\\":{\\\"refs\\\":4,\\\"scope\\\":3},\\\"property_order\\\":[\\\"scope\\\",\\\"refs\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Note\\\",\\\"title_plain\\\":\\\"Note\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":6,\\\"text\\\":\\\"A short body.\\\"},{\\\"line\\\":7,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":8,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":9,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":10,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":11,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":12,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":13,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":14,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":15,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":16,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":17,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":18,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":19,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":20,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":21,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":22,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":23,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":24,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":25,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":26,\\\"text\\\":\\\"line\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[],\\\"end\\\":178,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[{\\\"end\\\":178,\\\"line\\\":6,\\\"plain\\\":\\\"A short body.\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\n\\\",\\\"start\\\":64,\\\"text\\\":\\\"A short body.\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\n\\\"}],\\\"properties\\\":{\\\"refs\\\":\\\"repo/path#entry\\\",\\\"scope\\\":\\\"global\\\"},\\\"property_lines\\\":{\\\"refs\\\":4,\\\"scope\\\":3},\\\"property_order\\\":[\\\"scope\\\",\\\"refs\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Note\\\",\\\"title_plain\\\":\\\"Note\\\"}\"}]}"
+  ],
+  [
+    "validate message node json / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"{\\\"children\\\":[],\\\"content\\\":[{\\\"line\\\":6,\\\"text\\\":\\\"A short body.\\\"},{\\\"line\\\":7,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":8,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":9,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":10,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":11,\\\"text\\\":\\\"line\\\"},{\\\"line\\\":12,\\\"text\\\":\\\"line\\\"}],\\\"drawer_closed\\\":true,\\\"drawer_line\\\":2,\\\"drawer_stray_lines\\\":[],\\\"end\\\":108,\\\"items\\\":[],\\\"level\\\":1,\\\"line\\\":1,\\\"paragraphs\\\":[{\\\"end\\\":108,\\\"line\\\":6,\\\"plain\\\":\\\"A short body.\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\n\\\",\\\"start\\\":64,\\\"text\\\":\\\"A short body.\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\nline\\\\n\\\"}],\\\"properties\\\":{\\\"refs\\\":\\\"repo/path#entry\\\",\\\"scope\\\":\\\"global\\\"},\\\"property_lines\\\":{\\\"refs\\\":4,\\\"scope\\\":3},\\\"property_order\\\":[\\\"scope\\\",\\\"refs\\\"],\\\"start\\\":0,\\\"tables\\\":[],\\\"title\\\":\\\"Note\\\",\\\"title_plain\\\":\\\"Note\\\"}\"}]}"
+  ],
+  [
+    "validate unsorted object / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate unsorted object / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[[\\\"a\\\",\\\"b\\\",\\\"c\\\"],[\\\"y\\\",\\\"z\\\"],\\\"{\\\\\\\"a\\\\\\\":2,\\\\\\\"b\\\\\\\":1,\\\\\\\"c\\\\\\\":{\\\\\\\"y\\\\\\\":[3,{\\\\\\\"p\\\\\\\":2,\\\\\\\"q\\\\\\\":1}],\\\\\\\"z\\\\\\\":1}}\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate numbers / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1.0\\\",\\\"number\\\",true,\\\"1\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"2\\\",\\\"number\\\",false,\\\"2\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"0.30000000000000004\\\",\\\"number\\\",false,\\\"0\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+300\\\",\\\"number\\\",false,\\\"1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"1e+20\\\",\\\"number\\\",false,\\\"100000000000000000000\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"300.0\\\",\\\"number\\\",false,\\\"300\\\"]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"-1.5e-7\\\",\\\"number\\\",false,\\\"-1\\\"]\"}]}"
+  ],
+  [
+    "validate infinite / inline.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / wiki.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / split.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / refinement.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / rich.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / empty",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / one heading",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / invalid state",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / malformed drawer",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / journal valid",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / journal missing-refs",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / journal missing-project",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / journal missing-repositories",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / journal bloated-body",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate infinite / journal warning-body",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / inline.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / wiki.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / split.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / refinement.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / rich.org",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / empty",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / one heading",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / invalid state",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / malformed drawer",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / journal valid",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / journal missing-refs",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / journal missing-project",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / journal missing-repositories",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / journal bloated-body",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate nan / journal warning-body",
+    "error: invalid expression: non-JSON query result: expected value at line 1 column 1"
+  ],
+  [
+    "validate too many / inline.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / wiki.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / split.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / refinement.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / rich.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / empty",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / one heading",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / invalid state",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / malformed drawer",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / journal valid",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / journal missing-refs",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / journal missing-project",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / journal missing-repositories",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / journal bloated-body",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate too many / journal warning-body",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "validate min matches / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate min matches / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"m\"}]}"
+  ],
+  [
+    "validate strings / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate strings / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"café\\\\\\\"\\\",4,5,[99,97,102,233]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"\\\\\\\\u0000\\\\\\\"\\\",1,1,[0]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"a\\\\\\\\\\\\\\\"b\\\\\\\"\\\",3,3,[97,34,98]]\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"[\\\"\\\\\\\"😀\\\\\\\"\\\",1,4,[128512]]\"}]}"
+  ],
+  [
+    "validate headings / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"Work 1 0 \"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":7,\"message\":\"Checks 3 1 - test_name: first_check|  status: pending\"}]}"
+  ],
+  [
+    "validate headings / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"Index 1 0 | Item | Page |||------+------||| A1   | [[file:a1.org][First]] |\"}]}"
+  ],
+  [
+    "validate headings / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":11,\"message\":\"Checks 3 1 - test_name: first_check|  status: pending\"}]}"
+  ],
+  [
+    "validate headings / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"Revisions 1 0 \"}]}"
+  ],
+  [
+    "validate headings / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":11,\"message\":\"Checks 3 3     - test_name: builds_without_network|      file: tests/build.rs|      description: checks the complete result|        including the Unicode payload|      status: pending|    - [ ] ordinary task|      - [X] nested task||| Name | State |||------+-------||| α    | ready |||#+begin_src org|,* Pretend heading|:PROPERTIES:|:fake: ignored|:END:|- [ ] pretend task|| fake | table ||,#+TITLE: Pretend title|#+end_src\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":33,\"message\":\"Work 1 0 Second occurrence.\"}]}"
+  ],
+  ["validate headings / empty", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate headings / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":1,\"message\":\"A 1 0 \"}]}"
+  ],
+  [
+    "validate headings / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":2,\"message\":\"Work 1 0 \"}]}"
+  ],
+  [
+    "validate headings / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  ["validate headings / journal valid", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate headings / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate headings / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate headings / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate headings / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate headings / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate items / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":8,\"message\":\"test_name: first_check\\n  status: pending status=pending,test_name=first_check\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":8,\"message\":\"test_name: first_check\\n  status: pending status=pending,test_name=first_check\"}]}"
+  ],
+  ["validate items / wiki.org", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate items / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":12,\"message\":\"test_name: first_check\\n  status: pending status=pending,test_name=first_check\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":12,\"message\":\"test_name: first_check\\n  status: pending status=pending,test_name=first_check\"}]}"
+  ],
+  [
+    "validate items / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":7,\"message\":\"Accepted a narrower contract. \"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":7,\"message\":\"Accepted a narrower contract. \"}]}"
+  ],
+  [
+    "validate items / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":12,\"message\":\"test_name: builds_without_network\\n      file: tests/build.rs\\n      description: checks the complete result\\n        including the Unicode payload\\n      status: pending description=checks the complete result\\nincluding the Unicode payload,file=tests/build.rs,status=pending,test_name=builds_without_network\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":17,\"message\":\"ordinary task \"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":12,\"message\":\"test_name: builds_without_network\\n      file: tests/build.rs\\n      description: checks the complete result\\n        including the Unicode payload\\n      status: pending description=checks the complete result\\nincluding the Unicode payload,file=tests/build.rs,status=pending,test_name=builds_without_network\"},{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":17,\"message\":\"ordinary task \"}]}"
+  ],
+  ["validate items / empty", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate items / one heading", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate items / invalid state", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate items / malformed drawer", "{\"mode\":null,\"diagnostics\":[]}"],
+  ["validate items / journal valid", "{\"mode\":null,\"diagnostics\":[]}"],
+  [
+    "validate items / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate items / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate items / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate items / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate items / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[]}"
+  ],
+  [
+    "validate paths / inline.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"43\"}]}"
+  ],
+  [
+    "validate paths / wiki.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"21\"}]}"
+  ],
+  [
+    "validate paths / split.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"49\"}]}"
+  ],
+  [
+    "validate paths / refinement.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"29\"}]}"
+  ],
+  [
+    "validate paths / rich.org",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"110\"}]}"
+  ],
+  [
+    "validate paths / empty",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"0\"}]}"
+  ],
+  [
+    "validate paths / one heading",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"8\"}]}"
+  ],
+  [
+    "validate paths / invalid state",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"23\"}]}"
+  ],
+  [
+    "validate paths / malformed drawer",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"14\"}]}"
+  ],
+  [
+    "validate paths / journal valid",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"22\"}]}"
+  ],
+  [
+    "validate paths / journal missing-refs",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"20\"}]}"
+  ],
+  [
+    "validate paths / journal missing-project",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"22\"}]}"
+  ],
+  [
+    "validate paths / journal missing-repositories",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"22\"}]}"
+  ],
+  [
+    "validate paths / journal bloated-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"62\"}]}"
+  ],
+  [
+    "validate paths / journal warning-body",
+    "{\"mode\":null,\"diagnostics\":[{\"rule_id\":\"r\",\"severity\":\"error\",\"line\":null,\"message\":\"34\"}]}"
+  ],
+  [
+    "query keys, keys_unsorted / inline.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]\n[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query keys, keys_unsorted / wiki.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]\n[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query keys, keys_unsorted / split.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]\n[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query keys, keys_unsorted / refinement.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]\n[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query keys, keys_unsorted / rich.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]\n[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query [.children[] | .title] | map(ascii_downcase) | join(\",\") / inline.org",
+    "\"work\""
+  ],
+  [
+    "query [.children[] | .title] | map(ascii_downcase) | join(\",\") / wiki.org",
+    "\"index\""
+  ],
+  [
+    "query [.children[] | .title] | map(ascii_downcase) | join(\",\") / split.org",
+    "\"detail\""
+  ],
+  [
+    "query [.children[] | .title] | map(ascii_downcase) | join(\",\") / refinement.org",
+    "\"revisions\""
+  ],
+  [
+    "query [.children[] | .title] | map(ascii_downcase) | join(\",\") / rich.org",
+    "\"work,work\""
+  ],
+  ["query [.. | strings] | length / inline.org", "32"],
+  ["query [.. | strings] | length / wiki.org", "22"],
+  ["query [.. | strings] | length / split.org", "40"],
+  ["query [.. | strings] | length / refinement.org", "22"],
+  ["query [.. | strings] | length / rich.org", "104"],
+  ["query [paths] | length / inline.org", "166"],
+  ["query [paths] | length / wiki.org", "92"],
+  ["query [paths] | length / split.org", "178"],
+  ["query [paths] | length / refinement.org", "116"],
+  ["query [paths] | length / rich.org", "378"],
+  [
+    "query [leaf_paths] | length / inline.org",
+    "error: invalid expression: [(File { code: \"[leaf_paths] | length\", path: () }, [(\"leaf_paths\", Filter(0))])]"
+  ],
+  [
+    "query [leaf_paths] | length / wiki.org",
+    "error: invalid expression: [(File { code: \"[leaf_paths] | length\", path: () }, [(\"leaf_paths\", Filter(0))])]"
+  ],
+  [
+    "query [leaf_paths] | length / split.org",
+    "error: invalid expression: [(File { code: \"[leaf_paths] | length\", path: () }, [(\"leaf_paths\", Filter(0))])]"
+  ],
+  [
+    "query [leaf_paths] | length / refinement.org",
+    "error: invalid expression: [(File { code: \"[leaf_paths] | length\", path: () }, [(\"leaf_paths\", Filter(0))])]"
+  ],
+  [
+    "query [leaf_paths] | length / rich.org",
+    "error: invalid expression: [(File { code: \"[leaf_paths] | length\", path: () }, [(\"leaf_paths\", Filter(0))])]"
+  ],
+  [
+    "query to_entries | map(.key) / inline.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query to_entries | map(.key) / wiki.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query to_entries | map(.key) / split.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query to_entries | map(.key) / refinement.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query to_entries | map(.key) / rich.org",
+    "[\"children\",\"content\",\"items\",\"keywords\",\"paragraphs\",\"sections\",\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query with_entries(select(.key | startswith(\"t\"))) | keys / inline.org",
+    "[\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query with_entries(select(.key | startswith(\"t\"))) | keys / wiki.org",
+    "[\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query with_entries(select(.key | startswith(\"t\"))) | keys / split.org",
+    "[\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query with_entries(select(.key | startswith(\"t\"))) | keys / refinement.org",
+    "[\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query with_entries(select(.key | startswith(\"t\"))) | keys / rich.org",
+    "[\"tables\",\"title\",\"title_line\"]"
+  ],
+  [
+    "query walk(if type == \"string\" then ascii_upcase else . end) | .title / inline.org",
+    "\"EXAMPLE ROADMAP\""
+  ],
+  [
+    "query walk(if type == \"string\" then ascii_upcase else . end) | .title / wiki.org",
+    "\"EXAMPLE ROADMAP\""
+  ],
+  [
+    "query walk(if type == \"string\" then ascii_upcase else . end) | .title / split.org",
+    "\"A1: FIRST\""
+  ],
+  [
+    "query walk(if type == \"string\" then ascii_upcase else . end) | .title / refinement.org",
+    "\"EXAMPLE ROADMAP\""
+  ],
+  [
+    "query walk(if type == \"string\" then ascii_upcase else . end) | .title / rich.org",
+    "\"UNICODE CAFé ROADMAP\""
+  ],
+  [
+    "query [.children[] | .title | test(\"^W\"), (match(\"o\") | .offset)] / inline.org",
+    "[true,1]"
+  ],
+  [
+    "query [.children[] | .title | test(\"^W\"), (match(\"o\") | .offset)] / wiki.org",
+    "[false]"
+  ],
+  [
+    "query [.children[] | .title | test(\"^W\"), (match(\"o\") | .offset)] / split.org",
+    "[false]"
+  ],
+  [
+    "query [.children[] | .title | test(\"^W\"), (match(\"o\") | .offset)] / refinement.org",
+    "[false,6]"
+  ],
+  [
+    "query [.children[] | .title | test(\"^W\"), (match(\"o\") | .offset)] / rich.org",
+    "[true,1,true,1]"
+  ],
+  [
+    "query [.children[].title | capture(\"(?<first>.)\")] / inline.org",
+    "[{\"first\":\"W\"}]"
+  ],
+  [
+    "query [.children[].title | capture(\"(?<first>.)\")] / wiki.org",
+    "[{\"first\":\"I\"}]"
+  ],
+  [
+    "query [.children[].title | capture(\"(?<first>.)\")] / split.org",
+    "[{\"first\":\"D\"}]"
+  ],
+  [
+    "query [.children[].title | capture(\"(?<first>.)\")] / refinement.org",
+    "[{\"first\":\"R\"}]"
+  ],
+  [
+    "query [.children[].title | capture(\"(?<first>.)\")] / rich.org",
+    "[{\"first\":\"W\"},{\"first\":\"W\"}]"
+  ],
+  [
+    "query [.children[].title | sub(\"o\"; \"0\"), gsub(\"[aeiou]\"; \"_\")] / inline.org",
+    "[\"W0rk\",\"W_rk\"]"
+  ],
+  [
+    "query [.children[].title | sub(\"o\"; \"0\"), gsub(\"[aeiou]\"; \"_\")] / wiki.org",
+    "[\"Index\",\"Ind_x\"]"
+  ],
+  [
+    "query [.children[].title | sub(\"o\"; \"0\"), gsub(\"[aeiou]\"; \"_\")] / split.org",
+    "[\"Detail\",\"D_t__l\"]"
+  ],
+  [
+    "query [.children[].title | sub(\"o\"; \"0\"), gsub(\"[aeiou]\"; \"_\")] / refinement.org",
+    "[\"Revisi0ns\",\"R_v_s__ns\"]"
+  ],
+  [
+    "query [.children[].title | sub(\"o\"; \"0\"), gsub(\"[aeiou]\"; \"_\")] / rich.org",
+    "[\"W0rk\",\"W_rk\",\"W0rk\",\"W_rk\"]"
+  ],
+  ["query [.children[].title | splits(\"o\")] / inline.org", "[\"W\",\"rk\"]"],
+  ["query [.children[].title | splits(\"o\")] / wiki.org", "[\"Index\"]"],
+  ["query [.children[].title | splits(\"o\")] / split.org", "[\"Detail\"]"],
+  [
+    "query [.children[].title | splits(\"o\")] / refinement.org",
+    "[\"Revisi\",\"ns\"]"
+  ],
+  [
+    "query [.children[].title | splits(\"o\")] / rich.org",
+    "[\"W\",\"rk\",\"W\",\"rk\"]"
+  ],
+  [
+    "query [.children[].title | ltrimstr(\"W\"), rtrimstr(\"k\"), explode, (explode | implode)] / inline.org",
+    "[\"ork\",\"Wor\",[87,111,114,107],\"Work\"]"
+  ],
+  [
+    "query [.children[].title | ltrimstr(\"W\"), rtrimstr(\"k\"), explode, (explode | implode)] / wiki.org",
+    "[\"Index\",\"Index\",[73,110,100,101,120],\"Index\"]"
+  ],
+  [
+    "query [.children[].title | ltrimstr(\"W\"), rtrimstr(\"k\"), explode, (explode | implode)] / split.org",
+    "[\"Detail\",\"Detail\",[68,101,116,97,105,108],\"Detail\"]"
+  ],
+  [
+    "query [.children[].title | ltrimstr(\"W\"), rtrimstr(\"k\"), explode, (explode | implode)] / refinement.org",
+    "[\"Revisions\",\"Revisions\",[82,101,118,105,115,105,111,110,115],\"Revisions\"]"
+  ],
+  [
+    "query [.children[].title | ltrimstr(\"W\"), rtrimstr(\"k\"), explode, (explode | implode)] / rich.org",
+    "[\"ork\",\"Wor\",[87,111,114,107],\"Work\",\"ork\",\"Wor\",[87,111,114,107],\"Work\"]"
+  ],
+  [
+    "query .title | @base64, (@base64 | @base64d), @html, @uri, @sh, @json, @text / inline.org",
+    "\"RXhhbXBsZSBSb2FkbWFw\"\n\"Example Roadmap\"\n\"Example Roadmap\"\n\"Example%20Roadmap\"\n\"'Example Roadmap'\"\n\"\\\"Example Roadmap\\\"\"\n\"Example Roadmap\""
+  ],
+  [
+    "query .title | @base64, (@base64 | @base64d), @html, @uri, @sh, @json, @text / wiki.org",
+    "\"RXhhbXBsZSBSb2FkbWFw\"\n\"Example Roadmap\"\n\"Example Roadmap\"\n\"Example%20Roadmap\"\n\"'Example Roadmap'\"\n\"\\\"Example Roadmap\\\"\"\n\"Example Roadmap\""
+  ],
+  [
+    "query .title | @base64, (@base64 | @base64d), @html, @uri, @sh, @json, @text / split.org",
+    "\"QTE6IEZpcnN0\"\n\"A1: First\"\n\"A1: First\"\n\"A1%3A%20First\"\n\"'A1: First'\"\n\"\\\"A1: First\\\"\"\n\"A1: First\""
+  ],
+  [
+    "query .title | @base64, (@base64 | @base64d), @html, @uri, @sh, @json, @text / refinement.org",
+    "\"RXhhbXBsZSBSb2FkbWFw\"\n\"Example Roadmap\"\n\"Example Roadmap\"\n\"Example%20Roadmap\"\n\"'Example Roadmap'\"\n\"\\\"Example Roadmap\\\"\"\n\"Example Roadmap\""
+  ],
+  [
+    "query .title | @base64, (@base64 | @base64d), @html, @uri, @sh, @json, @text / rich.org",
+    "\"VW5pY29kZSBjYWbDqSBSb2FkbWFw\"\n\"Unicode café Roadmap\"\n\"Unicode café Roadmap\"\n\"Unicode%20caf%C3%A9%20Roadmap\"\n\"'Unicode café Roadmap'\"\n\"\\\"Unicode café Roadmap\\\"\"\n\"Unicode café Roadmap\""
+  ],
+  [
+    "query [.children[] | [.title, .level]] | @csv, @tsv / inline.org",
+    "error: invalid expression: [(File { code: \"[.children[] | [.title, .level]] | @csv, @tsv\", path: () }, [(\"@csv\", Filter(0)), (\"@tsv\", Filter(0))])]"
+  ],
+  [
+    "query [.children[] | [.title, .level]] | @csv, @tsv / wiki.org",
+    "error: invalid expression: [(File { code: \"[.children[] | [.title, .level]] | @csv, @tsv\", path: () }, [(\"@csv\", Filter(0)), (\"@tsv\", Filter(0))])]"
+  ],
+  [
+    "query [.children[] | [.title, .level]] | @csv, @tsv / split.org",
+    "error: invalid expression: [(File { code: \"[.children[] | [.title, .level]] | @csv, @tsv\", path: () }, [(\"@csv\", Filter(0)), (\"@tsv\", Filter(0))])]"
+  ],
+  [
+    "query [.children[] | [.title, .level]] | @csv, @tsv / refinement.org",
+    "error: invalid expression: [(File { code: \"[.children[] | [.title, .level]] | @csv, @tsv\", path: () }, [(\"@csv\", Filter(0)), (\"@tsv\", Filter(0))])]"
+  ],
+  [
+    "query [.children[] | [.title, .level]] | @csv, @tsv / rich.org",
+    "error: invalid expression: [(File { code: \"[.children[] | [.title, .level]] | @csv, @tsv\", path: () }, [(\"@csv\", Filter(0)), (\"@tsv\", Filter(0))])]"
+  ],
+  [
+    "query \"\\(.title) has \\(.children | length) headings\" / inline.org",
+    "\"Example Roadmap has 1 headings\""
+  ],
+  [
+    "query \"\\(.title) has \\(.children | length) headings\" / wiki.org",
+    "\"Example Roadmap has 1 headings\""
+  ],
+  [
+    "query \"\\(.title) has \\(.children | length) headings\" / split.org",
+    "\"A1: First has 1 headings\""
+  ],
+  [
+    "query \"\\(.title) has \\(.children | length) headings\" / refinement.org",
+    "\"Example Roadmap has 1 headings\""
+  ],
+  [
+    "query \"\\(.title) has \\(.children | length) headings\" / rich.org",
+    "\"Unicode café Roadmap has 2 headings\""
+  ],
+  [
+    "query @json \"title: \\(.title)\" / inline.org",
+    "\"title: \\\"Example Roadmap\\\"\""
+  ],
+  [
+    "query @json \"title: \\(.title)\" / wiki.org",
+    "\"title: \\\"Example Roadmap\\\"\""
+  ],
+  [
+    "query @json \"title: \\(.title)\" / split.org",
+    "\"title: \\\"A1: First\\\"\""
+  ],
+  [
+    "query @json \"title: \\(.title)\" / refinement.org",
+    "\"title: \\\"Example Roadmap\\\"\""
+  ],
+  [
+    "query @json \"title: \\(.title)\" / rich.org",
+    "\"title: \\\"Unicode café Roadmap\\\"\""
+  ],
+  [
+    "query [.children[] | .level] | add, min, max, (add / length), sort, unique, reverse / inline.org",
+    "1\n1\n1\n1.0\n[1]\n[1]\n[1]"
+  ],
+  [
+    "query [.children[] | .level] | add, min, max, (add / length), sort, unique, reverse / wiki.org",
+    "1\n1\n1\n1.0\n[1]\n[1]\n[1]"
+  ],
+  [
+    "query [.children[] | .level] | add, min, max, (add / length), sort, unique, reverse / split.org",
+    "1\n1\n1\n1.0\n[1]\n[1]\n[1]"
+  ],
+  [
+    "query [.children[] | .level] | add, min, max, (add / length), sort, unique, reverse / refinement.org",
+    "1\n1\n1\n1.0\n[1]\n[1]\n[1]"
+  ],
+  [
+    "query [.children[] | .level] | add, min, max, (add / length), sort, unique, reverse / rich.org",
+    "2\n1\n1\n1.0\n[1,1]\n[1]\n[1,1]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | group_by(.l) | map(length) / inline.org",
+    "[1]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | group_by(.l) | map(length) / wiki.org",
+    "[1]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | group_by(.l) | map(length) / split.org",
+    "[1]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | group_by(.l) | map(length) / refinement.org",
+    "[1]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | group_by(.l) | map(length) / rich.org",
+    "[2]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | sort_by(.t), min_by(.l), max_by(.l), unique_by(.l) / inline.org",
+    "[{\"l\":1,\"t\":\"Work\"}]\n{\"l\":1,\"t\":\"Work\"}\n{\"l\":1,\"t\":\"Work\"}\n[{\"l\":1,\"t\":\"Work\"}]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | sort_by(.t), min_by(.l), max_by(.l), unique_by(.l) / wiki.org",
+    "[{\"l\":1,\"t\":\"Index\"}]\n{\"l\":1,\"t\":\"Index\"}\n{\"l\":1,\"t\":\"Index\"}\n[{\"l\":1,\"t\":\"Index\"}]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | sort_by(.t), min_by(.l), max_by(.l), unique_by(.l) / split.org",
+    "[{\"l\":1,\"t\":\"Detail\"}]\n{\"l\":1,\"t\":\"Detail\"}\n{\"l\":1,\"t\":\"Detail\"}\n[{\"l\":1,\"t\":\"Detail\"}]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | sort_by(.t), min_by(.l), max_by(.l), unique_by(.l) / refinement.org",
+    "[{\"l\":1,\"t\":\"Revisions\"}]\n{\"l\":1,\"t\":\"Revisions\"}\n{\"l\":1,\"t\":\"Revisions\"}\n[{\"l\":1,\"t\":\"Revisions\"}]"
+  ],
+  [
+    "query [.children[] | {t: .title, l: .level}] | sort_by(.t), min_by(.l), max_by(.l), unique_by(.l) / rich.org",
+    "[{\"l\":1,\"t\":\"Work\"},{\"l\":1,\"t\":\"Work\"}]\n{\"l\":1,\"t\":\"Work\"}\n{\"l\":1,\"t\":\"Work\"}\n[{\"l\":1,\"t\":\"Work\"}]"
+  ],
+  [
+    "query [limit(3; repeat(1))], first(range(5)), [range(0; 10; 3)], nth(2; range(5)) / inline.org",
+    "[1,1,1]\n0\n[0,3,6,9]\n2"
+  ],
+  [
+    "query [limit(3; repeat(1))], first(range(5)), [range(0; 10; 3)], nth(2; range(5)) / wiki.org",
+    "[1,1,1]\n0\n[0,3,6,9]\n2"
+  ],
+  [
+    "query [limit(3; repeat(1))], first(range(5)), [range(0; 10; 3)], nth(2; range(5)) / split.org",
+    "[1,1,1]\n0\n[0,3,6,9]\n2"
+  ],
+  [
+    "query [limit(3; repeat(1))], first(range(5)), [range(0; 10; 3)], nth(2; range(5)) / refinement.org",
+    "[1,1,1]\n0\n[0,3,6,9]\n2"
+  ],
+  [
+    "query [limit(3; repeat(1))], first(range(5)), [range(0; 10; 3)], nth(2; range(5)) / rich.org",
+    "[1,1,1]\n0\n[0,3,6,9]\n2"
+  ],
+  [
+    "query [.children[].title] | IN([\"Work\"]), any(. == \"Work\"), all(length > 0) / inline.org",
+    "true\ntrue\ntrue"
+  ],
+  [
+    "query [.children[].title] | IN([\"Work\"]), any(. == \"Work\"), all(length > 0) / wiki.org",
+    "false\nfalse\ntrue"
+  ],
+  [
+    "query [.children[].title] | IN([\"Work\"]), any(. == \"Work\"), all(length > 0) / split.org",
+    "false\nfalse\ntrue"
+  ],
+  [
+    "query [.children[].title] | IN([\"Work\"]), any(. == \"Work\"), all(length > 0) / refinement.org",
+    "false\nfalse\ntrue"
+  ],
+  [
+    "query [.children[].title] | IN([\"Work\"]), any(. == \"Work\"), all(length > 0) / rich.org",
+    "false\ntrue\ntrue"
+  ],
+  [
+    "query [.children[].title] | index(\"Work\"), (tojson | fromjson), tostring / inline.org",
+    "0\n[\"Work\"]\n\"[\\\"Work\\\"]\""
+  ],
+  [
+    "query [.children[].title] | index(\"Work\"), (tojson | fromjson), tostring / wiki.org",
+    "null\n[\"Index\"]\n\"[\\\"Index\\\"]\""
+  ],
+  [
+    "query [.children[].title] | index(\"Work\"), (tojson | fromjson), tostring / split.org",
+    "null\n[\"Detail\"]\n\"[\\\"Detail\\\"]\""
+  ],
+  [
+    "query [.children[].title] | index(\"Work\"), (tojson | fromjson), tostring / refinement.org",
+    "null\n[\"Revisions\"]\n\"[\\\"Revisions\\\"]\""
+  ],
+  [
+    "query [.children[].title] | index(\"Work\"), (tojson | fromjson), tostring / rich.org",
+    "0\n[\"Work\",\"Work\"]\n\"[\\\"Work\\\",\\\"Work\\\"]\""
+  ],
+  [
+    "query [1, [2, [3]]] | flatten, flatten(1), (.[1] | contains([2])), inside([1, [2, [3]], 4]) / inline.org",
+    "[1,2,3]\n[1,2,[3]]\ntrue\ntrue"
+  ],
+  [
+    "query [1, [2, [3]]] | flatten, flatten(1), (.[1] | contains([2])), inside([1, [2, [3]], 4]) / wiki.org",
+    "[1,2,3]\n[1,2,[3]]\ntrue\ntrue"
+  ],
+  [
+    "query [1, [2, [3]]] | flatten, flatten(1), (.[1] | contains([2])), inside([1, [2, [3]], 4]) / split.org",
+    "[1,2,3]\n[1,2,[3]]\ntrue\ntrue"
+  ],
+  [
+    "query [1, [2, [3]]] | flatten, flatten(1), (.[1] | contains([2])), inside([1, [2, [3]], 4]) / refinement.org",
+    "[1,2,3]\n[1,2,[3]]\ntrue\ntrue"
+  ],
+  [
+    "query [1, [2, [3]]] | flatten, flatten(1), (.[1] | contains([2])), inside([1, [2, [3]], 4]) / rich.org",
+    "[1,2,3]\n[1,2,[3]]\ntrue\ntrue"
+  ],
+  ["query [1, 2] | combinations(2) / inline.org", "[1,1]\n[1,2]\n[2,1]\n[2,2]"],
+  ["query [1, 2] | combinations(2) / wiki.org", "[1,1]\n[1,2]\n[2,1]\n[2,2]"],
+  ["query [1, 2] | combinations(2) / split.org", "[1,1]\n[1,2]\n[2,1]\n[2,2]"],
+  [
+    "query [1, 2] | combinations(2) / refinement.org",
+    "[1,1]\n[1,2]\n[2,1]\n[2,2]"
+  ],
+  ["query [1, 2] | combinations(2) / rich.org", "[1,1]\n[1,2]\n[2,1]\n[2,2]"],
+  [
+    "query [[1, 2], [3, 4]] | transpose, (.[0] | indices(2)) / inline.org",
+    "[[1,3],[2,4]]\n[1]"
+  ],
+  [
+    "query [[1, 2], [3, 4]] | transpose, (.[0] | indices(2)) / wiki.org",
+    "[[1,3],[2,4]]\n[1]"
+  ],
+  [
+    "query [[1, 2], [3, 4]] | transpose, (.[0] | indices(2)) / split.org",
+    "[[1,3],[2,4]]\n[1]"
+  ],
+  [
+    "query [[1, 2], [3, 4]] | transpose, (.[0] | indices(2)) / refinement.org",
+    "[[1,3],[2,4]]\n[1]"
+  ],
+  [
+    "query [[1, 2], [3, 4]] | transpose, (.[0] | indices(2)) / rich.org",
+    "[[1,3],[2,4]]\n[1]"
+  ],
+  [
+    "query {\"a\": 1} | has(\"a\"), (\"a\" | in({\"a\": 1})), getpath([\"a\"]), setpath([\"b\"]; 2), delpaths([[\"a\"]]), del(.a) / inline.org",
+    "true\ntrue\n1\n{\"a\":1,\"b\":2}\n{}\n{}"
+  ],
+  [
+    "query {\"a\": 1} | has(\"a\"), (\"a\" | in({\"a\": 1})), getpath([\"a\"]), setpath([\"b\"]; 2), delpaths([[\"a\"]]), del(.a) / wiki.org",
+    "true\ntrue\n1\n{\"a\":1,\"b\":2}\n{}\n{}"
+  ],
+  [
+    "query {\"a\": 1} | has(\"a\"), (\"a\" | in({\"a\": 1})), getpath([\"a\"]), setpath([\"b\"]; 2), delpaths([[\"a\"]]), del(.a) / split.org",
+    "true\ntrue\n1\n{\"a\":1,\"b\":2}\n{}\n{}"
+  ],
+  [
+    "query {\"a\": 1} | has(\"a\"), (\"a\" | in({\"a\": 1})), getpath([\"a\"]), setpath([\"b\"]; 2), delpaths([[\"a\"]]), del(.a) / refinement.org",
+    "true\ntrue\n1\n{\"a\":1,\"b\":2}\n{}\n{}"
+  ],
+  [
+    "query {\"a\": 1} | has(\"a\"), (\"a\" | in({\"a\": 1})), getpath([\"a\"]), setpath([\"b\"]; 2), delpaths([[\"a\"]]), del(.a) / rich.org",
+    "true\ntrue\n1\n{\"a\":1,\"b\":2}\n{}\n{}"
+  ],
+  [
+    "query \"12\" | tonumber, (12 | tostring), (\"1.5\" | tonumber | floor), (16 | sqrt), (2 | pow(.; 10)), (10 | log10) / inline.org",
+    "12\n\"12\"\n1\n4.0\n1024.0\n1.0"
+  ],
+  [
+    "query \"12\" | tonumber, (12 | tostring), (\"1.5\" | tonumber | floor), (16 | sqrt), (2 | pow(.; 10)), (10 | log10) / wiki.org",
+    "12\n\"12\"\n1\n4.0\n1024.0\n1.0"
+  ],
+  [
+    "query \"12\" | tonumber, (12 | tostring), (\"1.5\" | tonumber | floor), (16 | sqrt), (2 | pow(.; 10)), (10 | log10) / split.org",
+    "12\n\"12\"\n1\n4.0\n1024.0\n1.0"
+  ],
+  [
+    "query \"12\" | tonumber, (12 | tostring), (\"1.5\" | tonumber | floor), (16 | sqrt), (2 | pow(.; 10)), (10 | log10) / refinement.org",
+    "12\n\"12\"\n1\n4.0\n1024.0\n1.0"
+  ],
+  [
+    "query \"12\" | tonumber, (12 | tostring), (\"1.5\" | tonumber | floor), (16 | sqrt), (2 | pow(.; 10)), (10 | log10) / rich.org",
+    "12\n\"12\"\n1\n4.0\n1024.0\n1.0"
+  ],
+  [
+    "query infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1) / inline.org",
+    "error: invalid expression: [(File { code: \"infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1)\", path: () }, [(\"isinfinite\", Filter(1)), (\"isnormal\", Filter(1))])]"
+  ],
+  [
+    "query infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1) / wiki.org",
+    "error: invalid expression: [(File { code: \"infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1)\", path: () }, [(\"isinfinite\", Filter(1)), (\"isnormal\", Filter(1))])]"
+  ],
+  [
+    "query infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1) / split.org",
+    "error: invalid expression: [(File { code: \"infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1)\", path: () }, [(\"isinfinite\", Filter(1)), (\"isnormal\", Filter(1))])]"
+  ],
+  [
+    "query infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1) / refinement.org",
+    "error: invalid expression: [(File { code: \"infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1)\", path: () }, [(\"isinfinite\", Filter(1)), (\"isnormal\", Filter(1))])]"
+  ],
+  [
+    "query infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1) / rich.org",
+    "error: invalid expression: [(File { code: \"infinite, -infinite, (nan | isnan), ([1, nan] | sort | tojson), isinfinite(infinite), isnormal(1)\", path: () }, [(\"isinfinite\", Filter(1)), (\"isnormal\", Filter(1))])]"
+  ],
+  [
+    "query reduce range(5) as $x (0; . + $x), [foreach range(5) as $x (0; . + $x)] / inline.org",
+    "10\n[0,1,3,6,10]"
+  ],
+  [
+    "query reduce range(5) as $x (0; . + $x), [foreach range(5) as $x (0; . + $x)] / wiki.org",
+    "10\n[0,1,3,6,10]"
+  ],
+  [
+    "query reduce range(5) as $x (0; . + $x), [foreach range(5) as $x (0; . + $x)] / split.org",
+    "10\n[0,1,3,6,10]"
+  ],
+  [
+    "query reduce range(5) as $x (0; . + $x), [foreach range(5) as $x (0; . + $x)] / refinement.org",
+    "10\n[0,1,3,6,10]"
+  ],
+  [
+    "query reduce range(5) as $x (0; . + $x), [foreach range(5) as $x (0; . + $x)] / rich.org",
+    "10\n[0,1,3,6,10]"
+  ],
+  [
+    "query label $out | range(10) | if . > 2 then break $out else . end / inline.org",
+    "0\n1\n2"
+  ],
+  [
+    "query label $out | range(10) | if . > 2 then break $out else . end / wiki.org",
+    "0\n1\n2"
+  ],
+  [
+    "query label $out | range(10) | if . > 2 then break $out else . end / split.org",
+    "0\n1\n2"
+  ],
+  [
+    "query label $out | range(10) | if . > 2 then break $out else . end / refinement.org",
+    "0\n1\n2"
+  ],
+  [
+    "query label $out | range(10) | if . > 2 then break $out else . end / rich.org",
+    "0\n1\n2"
+  ],
+  [
+    "query try error(\"x\") catch ., (try error({a: 1}) catch .a), ([.[]?] | length) / inline.org",
+    "\"x\"\n1\n9"
+  ],
+  [
+    "query try error(\"x\") catch ., (try error({a: 1}) catch .a), ([.[]?] | length) / wiki.org",
+    "\"x\"\n1\n9"
+  ],
+  [
+    "query try error(\"x\") catch ., (try error({a: 1}) catch .a), ([.[]?] | length) / split.org",
+    "\"x\"\n1\n9"
+  ],
+  [
+    "query try error(\"x\") catch ., (try error({a: 1}) catch .a), ([.[]?] | length) / refinement.org",
+    "\"x\"\n1\n9"
+  ],
+  [
+    "query try error(\"x\") catch ., (try error({a: 1}) catch .a), ([.[]?] | length) / rich.org",
+    "\"x\"\n1\n9"
+  ],
+  [
+    "query .[] as [$a] ?// $a | $a | type / inline.org",
+    "error: invalid expression: [(File { code: \".[] as [$a] ?// $a | $a | type\", path: () }, Parse([(Just(\"|\"), \"?\")]))]"
+  ],
+  [
+    "query .[] as [$a] ?// $a | $a | type / wiki.org",
+    "error: invalid expression: [(File { code: \".[] as [$a] ?// $a | $a | type\", path: () }, Parse([(Just(\"|\"), \"?\")]))]"
+  ],
+  [
+    "query .[] as [$a] ?// $a | $a | type / split.org",
+    "error: invalid expression: [(File { code: \".[] as [$a] ?// $a | $a | type\", path: () }, Parse([(Just(\"|\"), \"?\")]))]"
+  ],
+  [
+    "query .[] as [$a] ?// $a | $a | type / refinement.org",
+    "error: invalid expression: [(File { code: \".[] as [$a] ?// $a | $a | type\", path: () }, Parse([(Just(\"|\"), \"?\")]))]"
+  ],
+  [
+    "query .[] as [$a] ?// $a | $a | type / rich.org",
+    "error: invalid expression: [(File { code: \".[] as [$a] ?// $a | $a | type\", path: () }, Parse([(Just(\"|\"), \"?\")]))]"
+  ],
+  [
+    "query [splits(\", *\"; null)]?, ($__loc__ | .line) / inline.org",
+    "error: invalid expression: [(File { code: \"[splits(\\\", *\\\"; null)]?, ($__loc__ | .line)\", path: () }, [(\"$__loc__\", Var)])]"
+  ],
+  [
+    "query [splits(\", *\"; null)]?, ($__loc__ | .line) / wiki.org",
+    "error: invalid expression: [(File { code: \"[splits(\\\", *\\\"; null)]?, ($__loc__ | .line)\", path: () }, [(\"$__loc__\", Var)])]"
+  ],
+  [
+    "query [splits(\", *\"; null)]?, ($__loc__ | .line) / split.org",
+    "error: invalid expression: [(File { code: \"[splits(\\\", *\\\"; null)]?, ($__loc__ | .line)\", path: () }, [(\"$__loc__\", Var)])]"
+  ],
+  [
+    "query [splits(\", *\"; null)]?, ($__loc__ | .line) / refinement.org",
+    "error: invalid expression: [(File { code: \"[splits(\\\", *\\\"; null)]?, ($__loc__ | .line)\", path: () }, [(\"$__loc__\", Var)])]"
+  ],
+  [
+    "query [splits(\", *\"; null)]?, ($__loc__ | .line) / rich.org",
+    "error: invalid expression: [(File { code: \"[splits(\\\", *\\\"; null)]?, ($__loc__ | .line)\", path: () }, [(\"$__loc__\", Var)])]"
+  ],
+  [
+    "query [recurse(if . < 3 then . + 1 else empty end)] | length / inline.org",
+    "1"
+  ],
+  [
+    "query [recurse(if . < 3 then . + 1 else empty end)] | length / wiki.org",
+    "1"
+  ],
+  [
+    "query [recurse(if . < 3 then . + 1 else empty end)] | length / split.org",
+    "1"
+  ],
+  [
+    "query [recurse(if . < 3 then . + 1 else empty end)] | length / refinement.org",
+    "1"
+  ],
+  [
+    "query [recurse(if . < 3 then . + 1 else empty end)] | length / rich.org",
+    "1"
+  ],
+  [
+    "query 0 | [until(. > 4; . + 1), [while(. < 3; . + 1)]] / inline.org",
+    "[5,[0,1,2]]"
+  ],
+  [
+    "query 0 | [until(. > 4; . + 1), [while(. < 3; . + 1)]] / wiki.org",
+    "[5,[0,1,2]]"
+  ],
+  [
+    "query 0 | [until(. > 4; . + 1), [while(. < 3; . + 1)]] / split.org",
+    "[5,[0,1,2]]"
+  ],
+  [
+    "query 0 | [until(. > 4; . + 1), [while(. < 3; . + 1)]] / refinement.org",
+    "[5,[0,1,2]]"
+  ],
+  [
+    "query 0 | [until(. > 4; . + 1), [while(. < 3; . + 1)]] / rich.org",
+    "[5,[0,1,2]]"
+  ],
+  [
+    "query \"2015-03-05T23:51:47Z\" | fromdateiso8601 | todateiso8601 / inline.org",
+    "\"2015-03-05T23:51:47Z\""
+  ],
+  [
+    "query \"2015-03-05T23:51:47Z\" | fromdateiso8601 | todateiso8601 / wiki.org",
+    "\"2015-03-05T23:51:47Z\""
+  ],
+  [
+    "query \"2015-03-05T23:51:47Z\" | fromdateiso8601 | todateiso8601 / split.org",
+    "\"2015-03-05T23:51:47Z\""
+  ],
+  [
+    "query \"2015-03-05T23:51:47Z\" | fromdateiso8601 | todateiso8601 / refinement.org",
+    "\"2015-03-05T23:51:47Z\""
+  ],
+  [
+    "query \"2015-03-05T23:51:47Z\" | fromdateiso8601 | todateiso8601 / rich.org",
+    "\"2015-03-05T23:51:47Z\""
+  ],
+  [
+    "query 1425599507 | gmtime | mktime, strftime(\"%Y\") / inline.org",
+    "1425599507\n\"2015\""
+  ],
+  [
+    "query 1425599507 | gmtime | mktime, strftime(\"%Y\") / wiki.org",
+    "1425599507\n\"2015\""
+  ],
+  [
+    "query 1425599507 | gmtime | mktime, strftime(\"%Y\") / split.org",
+    "1425599507\n\"2015\""
+  ],
+  [
+    "query 1425599507 | gmtime | mktime, strftime(\"%Y\") / refinement.org",
+    "1425599507\n\"2015\""
+  ],
+  [
+    "query 1425599507 | gmtime | mktime, strftime(\"%Y\") / rich.org",
+    "1425599507\n\"2015\""
+  ],
+  [
+    "query [\"a\", \"b\"] | @text \"\\(.)\", (map(ascii) | length)? / inline.org",
+    "error: invalid expression: [(File { code: \"[\\\"a\\\", \\\"b\\\"] | @text \\\"\\\\(.)\\\", (map(ascii) | length)?\", path: () }, [(\"ascii\", Filter(0))])]"
+  ],
+  [
+    "query [\"a\", \"b\"] | @text \"\\(.)\", (map(ascii) | length)? / wiki.org",
+    "error: invalid expression: [(File { code: \"[\\\"a\\\", \\\"b\\\"] | @text \\\"\\\\(.)\\\", (map(ascii) | length)?\", path: () }, [(\"ascii\", Filter(0))])]"
+  ],
+  [
+    "query [\"a\", \"b\"] | @text \"\\(.)\", (map(ascii) | length)? / split.org",
+    "error: invalid expression: [(File { code: \"[\\\"a\\\", \\\"b\\\"] | @text \\\"\\\\(.)\\\", (map(ascii) | length)?\", path: () }, [(\"ascii\", Filter(0))])]"
+  ],
+  [
+    "query [\"a\", \"b\"] | @text \"\\(.)\", (map(ascii) | length)? / refinement.org",
+    "error: invalid expression: [(File { code: \"[\\\"a\\\", \\\"b\\\"] | @text \\\"\\\\(.)\\\", (map(ascii) | length)?\", path: () }, [(\"ascii\", Filter(0))])]"
+  ],
+  [
+    "query [\"a\", \"b\"] | @text \"\\(.)\", (map(ascii) | length)? / rich.org",
+    "error: invalid expression: [(File { code: \"[\\\"a\\\", \\\"b\\\"] | @text \\\"\\\\(.)\\\", (map(ascii) | length)?\", path: () }, [(\"ascii\", Filter(0))])]"
+  ],
+  [
+    "query getpath([\"children\", 0, \"title\"]) | ascii_downcase | ltrimstr(\"w\") / inline.org",
+    "\"ork\""
+  ],
+  [
+    "query getpath([\"children\", 0, \"title\"]) | ascii_downcase | ltrimstr(\"w\") / wiki.org",
+    "\"index\""
+  ],
+  [
+    "query getpath([\"children\", 0, \"title\"]) | ascii_downcase | ltrimstr(\"w\") / split.org",
+    "\"detail\""
+  ],
+  [
+    "query getpath([\"children\", 0, \"title\"]) | ascii_downcase | ltrimstr(\"w\") / refinement.org",
+    "\"revisions\""
+  ],
+  [
+    "query getpath([\"children\", 0, \"title\"]) | ascii_downcase | ltrimstr(\"w\") / rich.org",
+    "\"ork\""
+  ],
+  ["query tojson | length / inline.org", "2511"],
+  ["query tojson | length / wiki.org", "1190"],
+  ["query tojson | length / split.org", "2667"],
+  ["query tojson | length / refinement.org", "1782"],
+  ["query tojson | length / rich.org", "5714"],
+  [
+    "query $ENV / inline.org",
+    "error: invalid expression: [(File { code: \"$ENV\", path: () }, [(\"$ENV\", Var)])]"
+  ],
+  [
+    "query $ENV / wiki.org",
+    "error: invalid expression: [(File { code: \"$ENV\", path: () }, [(\"$ENV\", Var)])]"
+  ],
+  [
+    "query $ENV / split.org",
+    "error: invalid expression: [(File { code: \"$ENV\", path: () }, [(\"$ENV\", Var)])]"
+  ],
+  [
+    "query $ENV / refinement.org",
+    "error: invalid expression: [(File { code: \"$ENV\", path: () }, [(\"$ENV\", Var)])]"
+  ],
+  [
+    "query $ENV / rich.org",
+    "error: invalid expression: [(File { code: \"$ENV\", path: () }, [(\"$ENV\", Var)])]"
+  ],
+  [
+    "query env / inline.org",
+    "error: invalid expression: [(File { code: \"env\", path: () }, [(\"env\", Filter(0))])]"
+  ],
+  [
+    "query env / wiki.org",
+    "error: invalid expression: [(File { code: \"env\", path: () }, [(\"env\", Filter(0))])]"
+  ],
+  [
+    "query env / split.org",
+    "error: invalid expression: [(File { code: \"env\", path: () }, [(\"env\", Filter(0))])]"
+  ],
+  [
+    "query env / refinement.org",
+    "error: invalid expression: [(File { code: \"env\", path: () }, [(\"env\", Filter(0))])]"
+  ],
+  [
+    "query env / rich.org",
+    "error: invalid expression: [(File { code: \"env\", path: () }, [(\"env\", Filter(0))])]"
+  ],
+  [
+    "query now / inline.org",
+    "error: invalid expression: [(File { code: \"now\", path: () }, [(\"now\", Filter(0))])]"
+  ],
+  [
+    "query now / wiki.org",
+    "error: invalid expression: [(File { code: \"now\", path: () }, [(\"now\", Filter(0))])]"
+  ],
+  [
+    "query now / split.org",
+    "error: invalid expression: [(File { code: \"now\", path: () }, [(\"now\", Filter(0))])]"
+  ],
+  [
+    "query now / refinement.org",
+    "error: invalid expression: [(File { code: \"now\", path: () }, [(\"now\", Filter(0))])]"
+  ],
+  [
+    "query now / rich.org",
+    "error: invalid expression: [(File { code: \"now\", path: () }, [(\"now\", Filter(0))])]"
+  ],
+  [
+    "query debug / inline.org",
+    "error: invalid expression: [(File { code: \"debug\", path: () }, [(\"debug\", Filter(0))])]"
+  ],
+  [
+    "query debug / wiki.org",
+    "error: invalid expression: [(File { code: \"debug\", path: () }, [(\"debug\", Filter(0))])]"
+  ],
+  [
+    "query debug / split.org",
+    "error: invalid expression: [(File { code: \"debug\", path: () }, [(\"debug\", Filter(0))])]"
+  ],
+  [
+    "query debug / refinement.org",
+    "error: invalid expression: [(File { code: \"debug\", path: () }, [(\"debug\", Filter(0))])]"
+  ],
+  [
+    "query debug / rich.org",
+    "error: invalid expression: [(File { code: \"debug\", path: () }, [(\"debug\", Filter(0))])]"
+  ],
+  [
+    "query stderr / inline.org",
+    "error: invalid expression: [(File { code: \"stderr\", path: () }, [(\"stderr\", Filter(0))])]"
+  ],
+  [
+    "query stderr / wiki.org",
+    "error: invalid expression: [(File { code: \"stderr\", path: () }, [(\"stderr\", Filter(0))])]"
+  ],
+  [
+    "query stderr / split.org",
+    "error: invalid expression: [(File { code: \"stderr\", path: () }, [(\"stderr\", Filter(0))])]"
+  ],
+  [
+    "query stderr / refinement.org",
+    "error: invalid expression: [(File { code: \"stderr\", path: () }, [(\"stderr\", Filter(0))])]"
+  ],
+  [
+    "query stderr / rich.org",
+    "error: invalid expression: [(File { code: \"stderr\", path: () }, [(\"stderr\", Filter(0))])]"
+  ],
+  [
+    "query halt_error / inline.org",
+    "error: invalid expression: [(File { code: \"halt_error\", path: () }, [(\"halt_error\", Filter(0))])]"
+  ],
+  [
+    "query halt_error / wiki.org",
+    "error: invalid expression: [(File { code: \"halt_error\", path: () }, [(\"halt_error\", Filter(0))])]"
+  ],
+  [
+    "query halt_error / split.org",
+    "error: invalid expression: [(File { code: \"halt_error\", path: () }, [(\"halt_error\", Filter(0))])]"
+  ],
+  [
+    "query halt_error / refinement.org",
+    "error: invalid expression: [(File { code: \"halt_error\", path: () }, [(\"halt_error\", Filter(0))])]"
+  ],
+  [
+    "query halt_error / rich.org",
+    "error: invalid expression: [(File { code: \"halt_error\", path: () }, [(\"halt_error\", Filter(0))])]"
+  ],
+  [
+    "query input / inline.org",
+    "error: invalid expression: [(File { code: \"input\", path: () }, [(\"input\", Filter(0))])]"
+  ],
+  [
+    "query input / wiki.org",
+    "error: invalid expression: [(File { code: \"input\", path: () }, [(\"input\", Filter(0))])]"
+  ],
+  [
+    "query input / split.org",
+    "error: invalid expression: [(File { code: \"input\", path: () }, [(\"input\", Filter(0))])]"
+  ],
+  [
+    "query input / refinement.org",
+    "error: invalid expression: [(File { code: \"input\", path: () }, [(\"input\", Filter(0))])]"
+  ],
+  [
+    "query input / rich.org",
+    "error: invalid expression: [(File { code: \"input\", path: () }, [(\"input\", Filter(0))])]"
+  ],
+  [
+    "query halt / inline.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt / wiki.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt / split.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt / refinement.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt / rich.org",
+    "error: invalid expression: halt(0) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt(3) / inline.org",
+    "error: invalid expression: halt(3) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt(3) / wiki.org",
+    "error: invalid expression: halt(3) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt(3) / split.org",
+    "error: invalid expression: halt(3) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt(3) / refinement.org",
+    "error: invalid expression: halt(3) is not permitted in the embedded engine"
+  ],
+  [
+    "query halt(3) / rich.org",
+    "error: invalid expression: halt(3) is not permitted in the embedded engine"
+  ],
+  [
+    "query .title | error / inline.org",
+    "error: invalid expression: \"Example Roadmap\""
+  ],
+  [
+    "query .title | error / wiki.org",
+    "error: invalid expression: \"Example Roadmap\""
+  ],
+  [
+    "query .title | error / split.org",
+    "error: invalid expression: \"A1: First\""
+  ],
+  [
+    "query .title | error / refinement.org",
+    "error: invalid expression: \"Example Roadmap\""
+  ],
+  [
+    "query .title | error / rich.org",
+    "error: invalid expression: \"Unicode café Roadmap\""
+  ],
+  ["query error(null) / inline.org", "error: invalid expression: null"],
+  ["query error(null) / wiki.org", "error: invalid expression: null"],
+  ["query error(null) / split.org", "error: invalid expression: null"],
+  ["query error(null) / refinement.org", "error: invalid expression: null"],
+  ["query error(null) / rich.org", "error: invalid expression: null"],
+  [
+    "query undefined_function(1) / inline.org",
+    "error: invalid expression: [(File { code: \"undefined_function(1)\", path: () }, [(\"undefined_function\", Filter(1))])]"
+  ],
+  [
+    "query undefined_function(1) / wiki.org",
+    "error: invalid expression: [(File { code: \"undefined_function(1)\", path: () }, [(\"undefined_function\", Filter(1))])]"
+  ],
+  [
+    "query undefined_function(1) / split.org",
+    "error: invalid expression: [(File { code: \"undefined_function(1)\", path: () }, [(\"undefined_function\", Filter(1))])]"
+  ],
+  [
+    "query undefined_function(1) / refinement.org",
+    "error: invalid expression: [(File { code: \"undefined_function(1)\", path: () }, [(\"undefined_function\", Filter(1))])]"
+  ],
+  [
+    "query undefined_function(1) / rich.org",
+    "error: invalid expression: [(File { code: \"undefined_function(1)\", path: () }, [(\"undefined_function\", Filter(1))])]"
+  ],
+  [
+    "query map(.; .) / inline.org",
+    "error: invalid expression: [(File { code: \"map(.; .)\", path: () }, [(\"map\", Filter(2))])]"
+  ],
+  [
+    "query map(.; .) / wiki.org",
+    "error: invalid expression: [(File { code: \"map(.; .)\", path: () }, [(\"map\", Filter(2))])]"
+  ],
+  [
+    "query map(.; .) / split.org",
+    "error: invalid expression: [(File { code: \"map(.; .)\", path: () }, [(\"map\", Filter(2))])]"
+  ],
+  [
+    "query map(.; .) / refinement.org",
+    "error: invalid expression: [(File { code: \"map(.; .)\", path: () }, [(\"map\", Filter(2))])]"
+  ],
+  [
+    "query map(.; .) / rich.org",
+    "error: invalid expression: [(File { code: \"map(.; .)\", path: () }, [(\"map\", Filter(2))])]"
+  ],
+  [
+    "query .[ / inline.org",
+    "error: invalid expression: [(File { code: \".[\", path: () }, Lex([(Delim(\"[\"), \"\")]))]"
+  ],
+  [
+    "query .[ / wiki.org",
+    "error: invalid expression: [(File { code: \".[\", path: () }, Lex([(Delim(\"[\"), \"\")]))]"
+  ],
+  [
+    "query .[ / split.org",
+    "error: invalid expression: [(File { code: \".[\", path: () }, Lex([(Delim(\"[\"), \"\")]))]"
+  ],
+  [
+    "query .[ / refinement.org",
+    "error: invalid expression: [(File { code: \".[\", path: () }, Lex([(Delim(\"[\"), \"\")]))]"
+  ],
+  [
+    "query .[ / rich.org",
+    "error: invalid expression: [(File { code: \".[\", path: () }, Lex([(Delim(\"[\"), \"\")]))]"
+  ],
+  ["query def f: f; 1 / inline.org", "1"],
+  ["query def f: f; 1 / wiki.org", "1"],
+  ["query def f: f; 1 / split.org", "1"],
+  ["query def f: f; 1 / refinement.org", "1"],
+  ["query def f: f; 1 / rich.org", "1"],
+  ["query def map(f): 7; [1] | map(. + 1) / inline.org", "7"],
+  ["query def map(f): 7; [1] | map(. + 1) / wiki.org", "7"],
+  ["query def map(f): 7; [1] | map(. + 1) / split.org", "7"],
+  ["query def map(f): 7; [1] | map(. + 1) / refinement.org", "7"],
+  ["query def map(f): 7; [1] | map(. + 1) / rich.org", "7"],
+  ["query def length: 9; [1, 2] | length / inline.org", "9"],
+  ["query def length: 9; [1, 2] | length / wiki.org", "9"],
+  ["query def length: 9; [1, 2] | length / split.org", "9"],
+  ["query def length: 9; [1, 2] | length / refinement.org", "9"],
+  ["query def length: 9; [1, 2] | length / rich.org", "9"],
+  [
+    "query include \"x\"; . / inline.org",
+    "error: invalid expression: [(File { code: \"include \\\"x\\\"; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query include \"x\"; . / wiki.org",
+    "error: invalid expression: [(File { code: \"include \\\"x\\\"; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query include \"x\"; . / split.org",
+    "error: invalid expression: [(File { code: \"include \\\"x\\\"; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query include \"x\"; . / refinement.org",
+    "error: invalid expression: [(File { code: \"include \\\"x\\\"; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query include \"x\"; . / rich.org",
+    "error: invalid expression: [(File { code: \"include \\\"x\\\"; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query import \"x\" as x; . / inline.org",
+    "error: invalid expression: [(File { code: \"import \\\"x\\\" as x; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query import \"x\" as x; . / wiki.org",
+    "error: invalid expression: [(File { code: \"import \\\"x\\\" as x; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query import \"x\" as x; . / split.org",
+    "error: invalid expression: [(File { code: \"import \\\"x\\\" as x; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query import \"x\" as x; . / refinement.org",
+    "error: invalid expression: [(File { code: \"import \\\"x\\\" as x; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query import \"x\" as x; . / rich.org",
+    "error: invalid expression: [(File { code: \"import \\\"x\\\" as x; .\", path: () }, Io([(\"x\", \"module loading not supported\")]))]"
+  ],
+  [
+    "query range(100001) / inline.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "query range(100001) / wiki.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "query range(100001) / split.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "query range(100001) / refinement.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "query range(100001) / rich.org",
+    "error: invalid expression: output exceeds 100000 values"
+  ],
+  [
+    "query # a comment naming map and splits\n.title / inline.org",
+    "\"Example Roadmap\""
+  ],
+  [
+    "query # a comment naming map and splits\n.title / wiki.org",
+    "\"Example Roadmap\""
+  ],
+  [
+    "query # a comment naming map and splits\n.title / split.org",
+    "\"A1: First\""
+  ],
+  [
+    "query # a comment naming map and splits\n.title / refinement.org",
+    "\"Example Roadmap\""
+  ],
+  [
+    "query # a comment naming map and splits\n.title / rich.org",
+    "\"Unicode café Roadmap\""
+  ]
+]
