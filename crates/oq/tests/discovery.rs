@@ -55,6 +55,47 @@ fn cli(name: &str, directory: &Path, args: &[&str]) -> Output {
     )
 }
 
+/// The POSIX bash the documented `sh` blocks run under.
+#[cfg(not(windows))]
+fn bash() -> Command {
+    Command::new("bash")
+}
+
+/// Git Bash, found on PATH. A bare `bash` would not do: Windows process
+/// creation searches the system directory before PATH, where `bash.exe` is
+/// the WSL launcher, which fails on a host with no installed distribution.
+#[cfg(windows)]
+fn bash() -> Command {
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    let system = Path::new(&root).join("System32");
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let found = std::env::split_paths(&path)
+        .filter(|directory| !same_windows_directory(directory, &system))
+        .map(|directory| directory.join("bash.exe"))
+        .find(|candidate| candidate.is_file());
+    match found {
+        Some(bash) => Command::new(bash),
+        None => panic!(
+            "no bash.exe on PATH outside {}; the discovery examples need Git Bash \
+             (e.g. C:\\Program Files\\Git\\bin) on PATH",
+            system.display()
+        ),
+    }
+}
+
+/// Whether two Windows directory paths name the same directory, ignoring
+/// case, separator style and trailing separators.
+#[cfg(windows)]
+fn same_windows_directory(left: &Path, right: &Path) -> bool {
+    let normal = |path: &Path| {
+        path.to_string_lossy()
+            .replace('/', "\\")
+            .trim_end_matches('\\')
+            .to_lowercase()
+    };
+    normal(left) == normal(right)
+}
+
 fn cases(document: &str) -> Vec<(String, String)> {
     let mut rest = document;
     let mut result = Vec::new();
@@ -170,7 +211,7 @@ fn discovery_all_published_schema_workflows_execute_real_rejection_twins() {
             let binary = env!("CARGO_BIN_EXE_oq").replace('\\', "/");
             let output = logged(
                 &name,
-                Command::new("bash").current_dir(directory.path()).args([
+                bash().current_dir(directory.path()).args([
                     "-euo",
                     "pipefail",
                     "-c",

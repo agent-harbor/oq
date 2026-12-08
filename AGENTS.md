@@ -21,9 +21,10 @@ changes here. `just test-build-provenance` focuses on source/package integrity. 
 Use `cargo test -p org-query --test engine <name>` for iteration, followed by the complete
 suite. Tests run through Cargo/Node; there is no Reprobuild recorded-test history.
 Every runner keeps a unique full-output log under `.result/logs/`; failures print
-the path and size. Real CLI subprocesses additionally retain separate argv/output
-logs. Do not weaken assertions, silently skip tests, or replace the real WASM
-module with a JavaScript implementation.
+the path and size, then the log's last lines unless the step holds secrets. Real
+CLI subprocesses additionally retain separate argv/output logs. Do not weaken
+assertions, silently skip tests, or replace the real WASM module with a
+JavaScript implementation.
 
 `crates/oq-core` (package `org-query`) owns parsing, jq evaluation, source spans, and generic schemas.
 `crates/oq` (package `org-query-cli`, binary `oq`) owns filesystem/CLI adaptation. `crates/oq-wasm` owns only the documented

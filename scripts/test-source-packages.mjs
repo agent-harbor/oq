@@ -310,6 +310,27 @@ function environment(label, repo, index) {
   return { dir, tmp, foreign, before: tree(foreign), compilerLog, env };
 }
 
+/**
+ * Yarn enables immutable installs whenever CI is set, which forbids the first
+ * install of a consumer this test generates from writing its (empty) lock.
+ * Only that lock-writing install of a generated consumer, created inside this
+ * run's temporary directory, is relaxed; repeat installs keep an explicit
+ * --immutable, and oq's own installs never receive this environment.
+ */
+function lockWritingYarnEnv(consumer, env) {
+  const inside = relative(temporary, consumer);
+  assert.ok(
+    inside !== "" && !isAbsolute(inside) && inside.split(sep)[0] !== "..",
+    `only generated consumers may write their Yarn lock: ${consumer}`,
+  );
+  assert.equal(
+    readFileSync(join(consumer, "yarn.lock"), "utf8"),
+    "",
+    "only a consumer's first, lock-writing install is relaxed",
+  );
+  return { ...env, YARN_ENABLE_IMMUTABLE_INSTALLS: "false" };
+}
+
 function cleanProducer(state) {
   compilerRecords(state.compilerLog);
   assert.deepEqual(
@@ -696,7 +717,7 @@ try {
           process.execPath,
           [yarn, "install", ...(index ? ["--immutable"] : [])],
           consumer,
-          state.env,
+          index ? state.env : lockWritingYarnEnv(consumer, state.env),
         );
       const lock = readFileSync(
         join(consumer, manager === "yarn" ? "yarn.lock" : "package-lock.json"),
@@ -863,7 +884,7 @@ try {
       process.execPath,
       [yarn, "install", ...(index ? ["--immutable"] : [])],
       consumer,
-      state.env,
+      index ? state.env : lockWritingYarnEnv(consumer, state.env),
       index ? 1 : 0,
       index
         ? /YN0018:.*remote archive doesn't match the expected checksum/

@@ -7,15 +7,15 @@ import {
   writeFileSync,
   rmSync,
 } from "node:fs";
-import { resolve, join } from "node:path";
+import { resolve, join, relative } from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 const stem = `oq-v${version}-${process.platform}-${process.arch}`;
 const archive = resolve(".result/dist", `${stem}.tar.gz`);
 const temporary = mkdtempSync(resolve(".result/native-consumer-"));
-function run(command, args) {
-  const result = spawnSync(command, args, { encoding: "utf8" });
+function run(command, args, cwd) {
+  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
   console.log(
     JSON.stringify({
       command,
@@ -34,7 +34,13 @@ try {
     readFileSync(`${archive}.sha256`, "utf8"),
     `${createHash("sha256").update(readFileSync(archive)).digest("hex")}  ${stem}.tar.gz\n`,
   );
-  run("tar", ["-xzf", archive, "-C", temporary]);
+  // Relative, forward-slash archive path: GNU tar (Git Bash's, on Windows)
+  // reads the drive colon in an absolute Windows path as a remote host:file.
+  run(
+    "tar",
+    ["-xzf", relative(temporary, archive).replaceAll("\\", "/")],
+    temporary,
+  );
   const directory = join(temporary, stem);
   const executable = join(
     directory,

@@ -66,6 +66,7 @@ test-release:
     @node scripts/logged.mjs release-upload node scripts/test-release-upload.mjs
     @node scripts/logged.mjs release-publish node scripts/test-publish.mjs
     @node scripts/logged.mjs versioning node scripts/test-version.mjs
+    @node scripts/logged.mjs console-tail node scripts/test-logged.mjs
 
 test-halt-mutation:
     @node scripts/logged.mjs halt-mutation node scripts/test-halt-mutation.mjs
@@ -78,10 +79,10 @@ release-crates:
     @node scripts/logged.mjs release-crates cargo package --locked -p org-query -p org-query-cli
 
 release-sign:
-    @node scripts/logged.mjs release-signing node scripts/release-sign.mjs
+    @node scripts/logged.mjs --no-console-tail release-signing node scripts/release-sign.mjs
 
 release-upload stage:
-    @node scripts/logged.mjs release-upload-{{stage}} node scripts/release-upload.mjs {{stage}}
+    @node scripts/logged.mjs --no-console-tail release-upload-{{stage}} node scripts/release-upload.mjs {{stage}}
 
 mirror-artifacts:
     @bash scripts/mirror-artifacts.sh .result/ci-artifacts

@@ -26,7 +26,10 @@ copyFileSync(
 for (const file of ["README.md", "LICENSE"])
   copyFileSync(file, join(directory, file));
 const archive = resolve(".result/dist", `${stem}.tar.gz`);
-const result = spawnSync("tar", ["-czf", archive, "-C", ".result/dist", stem], {
+// Relative names only: GNU tar (Git Bash's, on Windows) reads the drive colon
+// in an absolute Windows archive path as a remote host:file.
+const result = spawnSync("tar", ["-czf", `${stem}.tar.gz`, stem], {
+  cwd: resolve(".result/dist"),
   stdio: "inherit",
 });
 if (result.status !== 0) throw new Error("tar failed");
