@@ -58,6 +58,26 @@ const secretJobs = {
   },
 };
 
+// The only jobs granted more than the workflow default `contents: read`, with
+// their exact grants. The publish job writes the GitHub release and requests
+// the OIDC token that crates.io and npm trusted publishing exchange for
+// short-lived publish tokens.
+const privilegedJobs = {
+  "release.yml": { publish: "      contents: write\n      id-token: write\n" },
+};
+// Publishing uses no stored registry token: crates.io's comes from the pinned
+// auth action, and npm exchanges the OIDC token itself.
+const cratesAuthAction = "rust-lang/crates-io-auth-action";
+const cratesToken =
+  "          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outputs.token }}";
+const longLivedRegistryTokens =
+  /\bsecrets\.CARGO_REGISTRY_TOKEN\b|\bNPM_TOKEN\b|\bNODE_AUTH_TOKEN\b/;
+// Credentials the nix.conf token must be gone before: secrets, the crates.io
+// auth action, and the token it outputs.
+const usesCredentials = new RegExp(
+  `${/\$\{\{[^}]*\b(?:secrets\b|steps\.[\w-]+\.outputs\.token\b)/.source}|${cratesAuthAction}@`,
+);
+
 // A secret is read only through an expression; comments may name secrets.
 const readsSecrets = /\$\{\{[^}]*\bsecrets\b/;
 const nixTokenStrip = "sudo sed -i '/^access-tokens *=/d' /etc/nix/nix.conf";
@@ -95,6 +115,8 @@ function workflowViolations(files) {
       fail(file, "must default to `permissions: contents: read` only");
     if (/write-all|read-all/.test(text))
       fail(file, "grants blanket permissions");
+    if (longLivedRegistryTokens.test(text))
+      fail(file, "names a long-lived registry token; publish by OIDC instead");
     for (const match of text.matchAll(/^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/gm)) {
       const [, target, rest] = match;
       if (target.startsWith("./")) continue;
@@ -140,10 +162,38 @@ function workflowViolations(files) {
           fail(file, `job ${name} has a runner outside a named leg`);
         checkLegs(file, name, entries, want, fail);
       }
+      const grant = privilegedJobs[file]?.[name];
       if (/^ {4}permissions:/m.test(job)) {
         const granted = job.match(/^ {4}permissions:\n((?: {6}.*\n)*)/m)[1];
-        if (name !== "publish" || granted !== "      contents: write\n")
+        if (grant === undefined)
           fail(file, `job ${name} grants permissions beyond contents: read`);
+        else if (granted !== grant)
+          fail(file, `job ${name} must grant exactly ${JSON.stringify(grant)}`);
+      } else if (grant !== undefined)
+        fail(file, `job ${name} must grant exactly ${JSON.stringify(grant)}`);
+      if (/\bid-token:/.test(job)) {
+        // npm would fall back silently to the token setup-node's
+        // registry-url writes into .npmrc; crates.io's comes only from the
+        // pinned auth action, straight into the publish step.
+        if (/^ {10}registry-url:/m.test(job))
+          fail(
+            file,
+            `job ${name} configures a registry token via registry-url`,
+          );
+        const auth = job.match(
+          new RegExp(
+            `^ {6}- uses: ${cratesAuthAction}@\\S+.*\\n {8}id: crates-io-auth$`,
+            "m",
+          ),
+        );
+        if (!auth || !job.includes(`${cratesToken}\n`))
+          fail(
+            file,
+            `job ${name} must publish crates with the ${cratesAuthAction} token`,
+          );
+        // Only the publish step receives the crates.io token.
+        if ((job.match(/\bsteps\.[\w-]+\.outputs\.token\b/g) ?? []).length > 1)
+          fail(file, `job ${name} passes the crates.io token to another step`);
       }
       if (readsSecrets.test(job)) {
         const check = secretJobs[file]?.[name];
@@ -157,7 +207,8 @@ function workflowViolations(files) {
         )
           fail(file, `job ${name} leaves its token in the checkout`);
       // install-nix-action writes the job token into nix.conf; a job whose
-      // token can write must remove it before any step reads a secret.
+      // token can write must remove it before any step reads a secret or
+      // obtains a registry token.
       if (/^ {4}permissions:/m.test(job)) {
         const install = job.indexOf("cachix/install-nix-action@");
         const strip = job.search(
@@ -166,7 +217,7 @@ function workflowViolations(files) {
             "m",
           ),
         );
-        const secret = job.search(readsSecrets);
+        const secret = job.search(usesCredentials);
         if (
           install !== -1 &&
           (strip < install || (secret !== -1 && strip > secret))
@@ -276,6 +327,84 @@ const mutations = [
     "permissions:\n  contents: read\n",
     "permissions: write-all\n",
     /blanket permissions/,
+  ],
+  [
+    "release.yml",
+    "permissions:\n  contents: read\n",
+    "permissions:\n  contents: read\n  id-token: write\n",
+    /must default to `permissions: contents: read` only/,
+  ],
+  [
+    "ci.yml",
+    "  lint:\n    runs-on: ubuntu-24.04\n",
+    "  lint:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n",
+    /job lint grants permissions/,
+  ],
+  [
+    "release.yml",
+    "  packages:\n    needs: verify\n",
+    "  packages:\n    needs: verify\n    permissions:\n      id-token: write\n",
+    /job packages grants permissions/,
+  ],
+  [
+    "release.yml",
+    "      contents: write\n      id-token: write\n",
+    "      contents: write\n",
+    /job publish must grant exactly/,
+  ],
+  [
+    "release.yml",
+    "      id-token: write\n",
+    "      id-token: write\n      packages: write\n",
+    /job publish must grant exactly/,
+  ],
+  [
+    "release.yml",
+    "          GH_TOKEN: ${{ github.token }}\n",
+    "          GH_TOKEN: ${{ github.token }}\n          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}\n",
+    /long-lived registry token/,
+  ],
+  [
+    "release.yml",
+    "${{ steps.crates-io-auth.outputs.token }}",
+    "${{ secrets.CARGO_REGISTRY_TOKEN }}",
+    /long-lived registry token/,
+  ],
+  [
+    "release.yml",
+    "${{ steps.crates-io-auth.outputs.token }}",
+    "${{ secrets.CRATES_TOKEN }}",
+    /must publish crates with the rust-lang\/crates-io-auth-action token/,
+  ],
+  [
+    "release.yml",
+    "        id: crates-io-auth\n",
+    "",
+    /must publish crates with the rust-lang\/crates-io-auth-action token/,
+  ],
+  [
+    "release.yml",
+    "rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9",
+    "rust-lang/crates-io-auth-action@v1",
+    /crates-io-auth-action@v1 is not pinned/,
+  ],
+  [
+    "release.yml",
+    "      - name: Check the release tag\n",
+    "      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0\n        with:\n          registry-url: https://registry.npmjs.org\n      - name: Check the release tag\n",
+    /job publish configures a registry token via registry-url/,
+  ],
+  [
+    "release.yml",
+    "release-upload latest\n        env:\n",
+    "release-upload latest\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outputs.token }}\n",
+    /job publish passes the crates.io token to another step/,
+  ],
+  [
+    "release.yml",
+    "      - name: Fetch the development shell, then drop the token from nix.conf\n",
+    "      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6\n        id: crates-io-auth-early\n      - name: Fetch the development shell, then drop the token from nix.conf\n",
+    /job publish keeps its token in nix.conf/,
   ],
 ];
 for (const [file, from, to, expected] of mutations) {

@@ -22,7 +22,9 @@ const workflows = Object.fromEntries(
 const justfile = readFileSync("Justfile", "utf8");
 
 // A secret is read only through an expression; comments may name secrets.
-const readsSecrets = /\$\{\{[^}]*\b(?:secrets\b|github\.token\b)/;
+// A step's `token` output is one too: the crates.io trusted-publishing token.
+const readsSecrets =
+  /\$\{\{[^}]*\b(?:secrets\b|github\.token\b|steps\.[\w-]+\.outputs\.token\b)/;
 function steps(text) {
   return text.split(/^ {6}- /m).slice(1);
 }
@@ -93,7 +95,6 @@ for (const name of [
   "GPG_PASSPHRASE",
   "R2_SECRET_ACCESS_KEY",
   "CARGO_REGISTRY_TOKEN",
-  "NODE_AUTH_TOKEN",
   "GH_TOKEN",
   "AWS_SECRET_ACCESS_KEY",
 ])
@@ -102,10 +103,13 @@ for (const name of [
     `secret variable discovery missed ${name}: ${workflowSecrets}`,
   );
 // Variables publishing tools read even when no workflow names them today.
+// The runner sets ACTIONS_ID_TOKEN_REQUEST_TOKEN in every step of a job with
+// `id-token: write` (the release publish job), so no step there prints a tail.
 const secretVariables = [
   ...new Set([
     ...workflowSecrets,
     "GITHUB_TOKEN",
+    "NODE_AUTH_TOKEN",
     "NPM_TOKEN",
     "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
   ]),

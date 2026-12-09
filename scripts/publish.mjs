@@ -50,6 +50,52 @@ export function npmUrl(name, version, base = "https://registry.npmjs.org") {
   return `${base}/${name}/${version}`;
 }
 
+/**
+ * Why this environment cannot publish by trusted publishing, if it cannot.
+ *
+ * Crates publish with the short-lived token rust-lang/crates-io-auth-action
+ * obtains; npm exchanges the job's GitHub OIDC token itself, which needs the
+ * job's `id-token: write` permission and npm >= 11.5.1 on Node >= 22.14.0.
+ * A long-lived npm token is refused rather than ignored: npm falls back to it
+ * silently when the OIDC exchange fails, which would publish without
+ * provenance through a credential the release no longer manages.
+ */
+export function trustedPublishingProblems(env, versions) {
+  const problems = [];
+  if (!env.CARGO_REGISTRY_TOKEN)
+    problems.push(
+      "CARGO_REGISTRY_TOKEN is missing; the release job obtains it from rust-lang/crates-io-auth-action",
+    );
+  if (!env.GH_TOKEN) problems.push("GH_TOKEN is missing");
+  if (env.GITHUB_ACTIONS !== "true")
+    problems.push("npm trusted publishing runs only in GitHub Actions");
+  if (!env.ACTIONS_ID_TOKEN_REQUEST_URL || !env.ACTIONS_ID_TOKEN_REQUEST_TOKEN)
+    problems.push(
+      "No GitHub OIDC token is available; the publish job needs `permissions: id-token: write`",
+    );
+  for (const name of ["NODE_AUTH_TOKEN", "NPM_TOKEN"])
+    if (env[name])
+      problems.push(
+        `${name} is set; npm publishes by OIDC trusted publishing only`,
+      );
+  const shown = (version) => String(version ?? "").trim() || "(unknown)";
+  if (!atLeast(versions.npm, [11, 5, 1]))
+    problems.push(`npm ${shown(versions.npm)} is older than 11.5.1`);
+  if (!atLeast(versions.node, [22, 14, 0]))
+    problems.push(`Node ${shown(versions.node)} is older than 22.14.0`);
+  return problems;
+}
+
+function atLeast(version, minimum) {
+  const parts = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(version ?? "").trim());
+  if (!parts) return false;
+  for (let i = 0; i < 3; i++) {
+    const part = Number(parts[i + 1]);
+    if (part !== minimum[i]) return part > minimum[i];
+  }
+  return true;
+}
+
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: "inherit", ...options });
   if (result.error) throw result.error;
@@ -84,10 +130,16 @@ async function main() {
   const version = releaseVersion();
   checkReleaseRef(version);
   const tag = `v${version}`;
-  for (const name of ["CARGO_REGISTRY_TOKEN", "NODE_AUTH_TOKEN", "GH_TOKEN"]) {
-    if (!process.env[name])
-      throw new Error(`Missing publishing credential ${name}`);
-  }
+  const npmVersion = spawnSync("npm", ["--version"], { encoding: "utf8" });
+  if (npmVersion.error) throw npmVersion.error;
+  const problems = trustedPublishingProblems(process.env, {
+    npm: npmVersion.stdout,
+    node: process.version,
+  });
+  if (problems.length > 0)
+    throw new Error(
+      `Cannot publish by trusted publishing:\n- ${problems.join("\n- ")}`,
+    );
   const { artifacts, npm } = releaseAssets(".result/release");
 
   // One multi-package publish uploads the missing crates in dependency order
@@ -116,7 +168,10 @@ async function main() {
 
   if (await published(npmUrl(npmPackage, version)))
     console.log(`npm already has ${npmPackage} ${version}; skipping`);
-  else run("npm", ["publish", "--access", "public", npm]);
+  // `npm publish` (not `npm stage publish`): the package's trusted publisher
+  // must allow it. --provenance makes a publish that cannot attest fail
+  // instead of silently publishing without provenance.
+  else run("npm", ["publish", "--access", "public", "--provenance", npm]);
 
   writeFileSync(
     ".result/release-notes.txt",

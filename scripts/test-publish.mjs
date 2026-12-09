@@ -19,6 +19,7 @@ import {
   published,
   releaseAssets,
   releaseKey,
+  trustedPublishingProblems,
 } from "./publish.mjs";
 
 const manifest = (path) => readFileSync(path, "utf8");
@@ -36,6 +37,45 @@ assert.equal(
   npmUrl("org-query", "1.2.3"),
   "https://registry.npmjs.org/org-query/1.2.3",
 );
+
+// Publishing runs only with trusted-publishing credentials: the crates.io
+// token from the auth action, the job's OIDC request variables for npm, and
+// npm/Node versions that perform the OIDC exchange. Long-lived npm tokens are
+// refused, since npm would fall back to one silently.
+const oidcEnv = {
+  CARGO_REGISTRY_TOKEN: "short-lived",
+  GH_TOKEN: "job-token",
+  GITHUB_ACTIONS: "true",
+  ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.actions.example/",
+  ACTIONS_ID_TOKEN_REQUEST_TOKEN: "request",
+};
+const supported = { npm: "11.11.0\n", node: "v24.14.1" };
+assert.deepEqual(trustedPublishingProblems(oidcEnv, supported), []);
+assert.deepEqual(
+  trustedPublishingProblems(oidcEnv, { npm: "11.5.1", node: "v22.14.0" }),
+  [],
+);
+for (const [change, versions, expected] of [
+  [{ CARGO_REGISTRY_TOKEN: "" }, supported, /CARGO_REGISTRY_TOKEN is missing/],
+  [{ GH_TOKEN: undefined }, supported, /GH_TOKEN is missing/],
+  [{ GITHUB_ACTIONS: undefined }, supported, /only in GitHub Actions/],
+  [{ ACTIONS_ID_TOKEN_REQUEST_URL: "" }, supported, /id-token: write/],
+  [{ ACTIONS_ID_TOKEN_REQUEST_TOKEN: undefined }, supported, /id-token: write/],
+  [{ NODE_AUTH_TOKEN: "npm_x" }, supported, /NODE_AUTH_TOKEN is set/],
+  [{ NPM_TOKEN: "npm_x" }, supported, /NPM_TOKEN is set/],
+  [{}, { npm: "11.5.0", node: "v24.14.1" }, /npm 11.5.0 is older/],
+  [{}, { npm: "10.9.2", node: "v24.14.1" }, /npm 10.9.2 is older/],
+  [{}, { npm: "", node: "v24.14.1" }, /npm \(unknown\) is older/],
+  [{}, { npm: "11.11.0", node: "v22.13.1" }, /Node v22.13.1 is older/],
+  [{}, { npm: "11.11.0", node: "v20.19.0" }, /Node v20.19.0 is older/],
+]) {
+  const problems = trustedPublishingProblems(
+    { ...oidcEnv, ...change },
+    versions,
+  );
+  assert.equal(problems.length, 1, JSON.stringify(problems));
+  assert.match(problems[0], expected);
+}
 
 // The GitHub release carries the committed release public key beside the
 // signed archives, under the name users fetch it by.
@@ -120,7 +160,7 @@ try {
   await assert.rejects(published(`${base}/forbidden/1.0.0`), /HTTP 403/);
   assert.ok(agents.every((agent) => /^oq-release /.test(agent)));
   console.log(
-    "Release assets with the release key and registry lookups for idempotent publishing passed",
+    "Trusted-publishing preconditions, release assets with the release key, and registry lookups for idempotent publishing passed",
   );
 } finally {
   server.close();

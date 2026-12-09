@@ -99,8 +99,9 @@ which call CI without secrets. CI never uses `pull_request_target`, both
 workflows default to `contents: read`, and no checkout persists the job token.
 `just test-workflow-triggers` checks these properties: GitHub-hosted runners per
 leg, SHA-pinned actions, no `pull_request_target`, unpersisted checkout
-credentials, and secrets only in the `release`-environment `publish` job and the
-CI archive job.
+credentials, secrets only in the `release`-environment `publish` job and the
+CI archive job, `id-token: write` only on the `publish` job, and no long-lived
+registry token anywhere.
 Repository onboarding supplies `MCL_S3_ARTIFACTS_*` variables/secrets. The mirror
 is advisory and reports absent configuration; test prerequisites always fail if
 missing. Do not create tags or publish packages as part of ordinary feature work.
@@ -113,13 +114,29 @@ the workspace version (`v0.1.0` for version `0.1.0`) and be reachable from
 archives on every platform leg, build the npm archive (`just release-package`),
 and build both crates from their packaged sources (`just release-crates`).
 
-The `publish` job is the only release job that reads secrets. It runs on
-`ubuntu-24.04` in the `release` GitHub Environment and takes GnuPG, rclone,
-Node, Cargo, and `gh` from `nix develop`. `cachix/install-nix-action` always
-writes the job token, which here can write repository contents, into
-`/etc/nix/nix.conf`; the job fetches the development shell with it and then
-deletes it before any step reads a secret. If the environment limits
-deployments to selected refs, it must allow `v*` tags. The environment provides:
+The `publish` job is the only release job that reads secrets, and the only
+job of either workflow granted `id-token: write`. It runs on `ubuntu-24.04` in
+the `release` GitHub Environment and takes GnuPG, rclone, Node, npm, Cargo, and
+`gh` from `nix develop`. `cachix/install-nix-action` always writes the job
+token, which here can write repository contents, into `/etc/nix/nix.conf`; the
+job fetches the development shell with it and then deletes it before any step
+reads a secret. If the environment limits deployments to selected refs, it must
+allow `v*` tags.
+
+crates.io and npm are published by
+[trusted publishing](https://docs.npmjs.com/trusted-publishers): the job's
+GitHub OIDC token is exchanged for short-lived publish tokens, and no registry
+token is stored. For crates.io, the SHA-pinned `rust-lang/crates-io-auth-action`
+step obtains a token that expires after 30 minutes and is passed as
+`CARGO_REGISTRY_TOKEN` to the publish step only; the action's post step revokes
+it when the job ends. For npm, `npm publish --provenance` performs the exchange
+itself (npm 11.5.1 or later on Node 22.14.0 or later; the development shell
+provides both) and attaches a provenance attestation. The job has no
+`setup-node` and no `.npmrc` token: npm falls back silently to a configured
+token when the OIDC exchange fails, so `scripts/publish.mjs` refuses to run
+while `NODE_AUTH_TOKEN` or `NPM_TOKEN` is set, and also when the job's OIDC
+request variables, `CARGO_REGISTRY_TOKEN`, or `GH_TOKEN` are missing. The
+environment provides:
 
 | Secret                  | Used for                                                                 |
 | ----------------------- | ------------------------------------------------------------------------ |
@@ -129,10 +146,33 @@ deployments to selected refs, it must allow `v*` tags. The environment provides:
 | `CLOUDFLARE_ACCOUNT_ID` | the R2 endpoint `https://<account>.r2.cloudflarestorage.com`             |
 | `R2_ACCESS_KEY_ID`      | R2 S3 credentials with read/write access to `downloads-agent-harbor`     |
 | `R2_SECRET_ACCESS_KEY`  | (as above)                                                               |
-| `CARGO_REGISTRY_TOKEN`  | publishing `org-query` and `org-query-cli` to crates.io                  |
-| `NPM_TOKEN`             | publishing `org-query` to npm                                            |
 
-Each secret reaches only the step that uses it. In order, the job:
+Each secret reaches only the step that uses it. The registries trust the
+workflow once, by configuration on each package (a maintainer of the package
+does this; the settings are case-sensitive and are validated only when a
+publish runs):
+
+- npm: npmjs.com → `org-query` → Settings → Trusted publishing → GitHub
+  Actions, with organization `agent-harbor`, repository `oq`, workflow
+  filename `release.yml`, and environment `release`. Under allowed actions,
+  enable `npm publish`: the release publishes directly, and a publisher
+  limited to `npm stage publish` (the default for configurations created since
+  September 2026) rejects it. A new configuration expires unless a publish
+  through it succeeds within two days, so create it shortly before tagging.
+- crates.io: for each of `org-query` and `org-query-cli`, crates.io → the
+  crate → Settings → Trusted Publishing → GitHub, with repository owner
+  `agent-harbor`, repository `oq`, workflow filename `release.yml`, and
+  environment `release`.
+
+Once a release has published through them, harden both registries: on npm,
+`org-query` → Settings → Publishing access → "Require two-factor
+authentication and disallow tokens" (trusted publishing is unaffected); on
+crates.io, each crate's Settings → Trusted Publishing restricts publishing to
+trusted publishing only, disabling API tokens for it; then
+revoke the npm and crates.io tokens that earlier releases used and delete any
+`NPM_TOKEN` and `CARGO_REGISTRY_TOKEN` secrets from the `release` environment.
+
+In order, the job:
 
 - checks the tag (`scripts/release-preflight.mjs`);
 - signs (`just release-sign`): refuses unless `GPG_KEY_ID` is the fingerprint
@@ -146,10 +186,11 @@ Each secret reaches only the step that uses it. In order, the job:
 - uploads the committed public key to
   `agent-harbor-release-signing-key.asc` and `oq/agent-harbor-release-signing-key.asc`,
   then the release to `oq/v<version>/` (`just release-upload versioned`);
+- obtains the crates.io token (`rust-lang/crates-io-auth-action`);
 - publishes (`scripts/publish.mjs`): the crates `org-query` then
   `org-query-cli` in one `cargo publish`, which waits for the library to reach
   the crates.io index before publishing the CLI, then the npm package
-  `org-query`, then the GitHub release with all archives, checksums, and
+  `org-query` with provenance, then the GitHub release with all archives, checksums, and
   signatures, and the release public key;
 - points `oq/latest/` at the release (`just release-upload latest`).
 
