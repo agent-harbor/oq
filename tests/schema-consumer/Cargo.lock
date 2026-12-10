@@ -342,7 +342,7 @@ dependencies = [
 
 [[package]]
 name = "org-query"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jaq-core",
  "jaq-json",
