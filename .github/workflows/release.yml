@@ -102,14 +102,18 @@ jobs:
           path: .result/logs/
           include-hidden-files: true
           retention-days: 90
-  # The only job that reads the `release` environment's secrets. Each secret
-  # is passed only to the step that uses it.
+  # The only job that reads the `release` environment's secrets, and the only
+  # job that may request a GitHub OIDC token: crates.io and npm trusted
+  # publishing exchange it for short-lived publish tokens, so no registry
+  # token is stored anywhere. Each secret is passed only to the step that
+  # uses it.
   publish:
     needs: [archives, packages]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
+      id-token: write
     environment: release
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -144,11 +148,9 @@ jobs:
           nix develop --command true
           sudo sed -i '/^access-tokens *=/d' /etc/nix/nix.conf
           if grep -q access-tokens /etc/nix/nix.conf; then exit 1; fi
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-          registry-url: https://registry.npmjs.org
+      # Node and npm come from the development shell. No setup-node and no
+      # .npmrc token: npm publishes by OIDC trusted publishing, and a token
+      # placeholder would only mask a failed OIDC exchange.
       - name: Check the release tag
         run: nix develop --command node scripts/release-preflight.mjs
       - name: Sign archives and checksums
@@ -173,11 +175,17 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      # crates.io trusted publishing: exchanges the job's OIDC token for a
+      # crates.io token that expires after 30 minutes. The action masks it,
+      # and its post step revokes it when the job ends, whatever the outcome.
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: crates-io-auth
+      # npm needs no token here: `npm publish` itself exchanges the job's OIDC
+      # token for a short-lived one and attaches provenance.
       - name: Publish crates, npm package, and GitHub release
         run: nix develop --command node scripts/publish.mjs
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outputs.token }}
           GH_TOKEN: ${{ github.token }}
       - name: Point downloads.agent-harbor.com/oq/latest at this release
         run: nix develop --command just release-upload latest
